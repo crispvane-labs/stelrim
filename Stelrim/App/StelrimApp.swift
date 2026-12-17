@@ -5,14 +5,18 @@ import SwiftUI
 struct StelrimApp: App {
     @NSApplicationDelegateAdaptor(StelrimAppDelegate.self) private var appDelegate
     @StateObject private var themeManager = AppThemeManager()
+    @StateObject private var aiKeyManager = AIKeyChainManager()
     @State private var selectedHelpTopic: HelpTopic?
+    @State private var isShowingAIKeysSheet = false
     @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
         WindowGroup(id: "main") {
             ContentView(
                 themeManager: themeManager,
-                selectedHelpTopic: $selectedHelpTopic
+                aiKeyManager: aiKeyManager,
+                selectedHelpTopic: $selectedHelpTopic,
+                isShowingAIKeysSheet: $isShowingAIKeysSheet
             )
             .preferredColorScheme(themeManager.preference.colorScheme)
             .onAppear {
@@ -28,9 +32,18 @@ struct StelrimApp: App {
                 HelpDocumentSheet(topic: topic)
                     .preferredColorScheme(themeManager.preference.colorScheme)
             }
+            .sheet(isPresented: $isShowingAIKeysSheet) {
+                AIKeysManagementView(keyManager: aiKeyManager)
+                    .preferredColorScheme(themeManager.preference.colorScheme)
+            }
         }
         .commands {
             CommandMenu("Settings") {
+                Button("Manage AI API Keys & Consent…") {
+                    isShowingAIKeysSheet = true
+                }
+                .keyboardShortcut("k", modifiers: [.command, .shift])
+
                 Button("Switch Light/Dark modes") {
                     themeManager.toggleLightDarkMode()
                 }

@@ -34,10 +34,17 @@
 - [ ] Closing the main window via the red `X` button allows clean reopening via **both** clicking the Dock icon and `Window` → `Show Main Window` (`⌘0`).
 
 ### 2. Feature 2 — Microphone & 48 kHz AAC Audio Verification
+- [x] **F2 (`v0.1.0-f2`, `2026-12-17`):** Verified PASS on local macOS (`13/13` XCTest, `0` audit findings).
 - [ ] Built-in mic, Bluetooth headphones / AirPods Pro 3, and external USB/XLR mics appear in **Microphone Source** and hot-plug cleanly.
 - [ ] Live VU meter animates in real time when speaking and drops to zero when **Mute** is enabled.
 - [ ] Recorded `.mp4` plays in QuickTime Player with `AAC, 48000 Hz` audio synced to lip movement.
 - [ ] Denying macOS Microphone permission displays clear recovery guidance without blocking video preview/recording.
+
+### 3. Feature 3 — Keychain Ordered Multi-Key AI Manager & Guideline 5.1.2(i) Consent Gate
+- [ ] Clicking `+` adds a new AI API key textbox row (free or paid) with provider selector.
+- [ ] Dragging the three-horizontal-line (`≡`) handle (or using keyboard Up/Down buttons) reorders keys top-to-bottom and persists order across app relaunch.
+- [ ] Clicking a row's Delete button permanently removes the key from macOS Keychain and deletes the row from the UI.
+- [ ] Explicit Apple Guideline 5.1.2(i) consent modal names the exact third-party AI provider before enabling transmission, and **Revoke All Consent** blocks transmission immediately.
 
 ### 2. Visual Layout, Responsiveness & WCAG 2.2 AA Accessibility
 - [ ] Light Mode, Dark Mode, High Contrast, and Reduce Transparency render with legible contrast (`>= 4.5:1`).

@@ -2,7 +2,9 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var themeManager: AppThemeManager
+    @ObservedObject var aiKeyManager: AIKeyChainManager
     @Binding var selectedHelpTopic: HelpTopic?
+    @Binding var isShowingAIKeysSheet: Bool
     @StateObject private var captureController = VerticalCaptureController()
 
     private var formattedElapsed: String {
@@ -289,23 +291,37 @@ struct ContentView: View {
 
                     Divider()
 
-                    // Appearance & Privacy Quick Actions
-                    HStack {
+                    // AI API Keys, Appearance & Privacy Quick Actions
+                    VStack(alignment: .leading, spacing: 8) {
                         Button {
-                            themeManager.toggleLightDarkMode()
+                            isShowingAIKeysSheet = true
                         } label: {
-                            Label(themeManager.preference == .dark ? "Light Mode" : "Dark Mode", systemImage: "circle.lefthalf.filled")
-                                .frame(minHeight: 24)
+                            Label(
+                                "AI API Keys (\(aiKeyManager.orderedEligibleEntries().count) ready / \(aiKeyManager.entries.count) total)",
+                                systemImage: "key.fill"
+                            )
+                            .frame(maxWidth: .infinity, minHeight: 26)
                         }
                         .buttonStyle(.bordered)
+                        .accessibilityHint("Opens the ordered Keychain AI API key manager and consent controls")
 
-                        Button {
-                            selectedHelpTopic = .privacyAndSecurity
-                        } label: {
-                            Label("Privacy", systemImage: "lock.shield")
-                                .frame(minHeight: 24)
+                        HStack {
+                            Button {
+                                themeManager.toggleLightDarkMode()
+                            } label: {
+                                Label(themeManager.preference == .dark ? "Light Mode" : "Dark Mode", systemImage: "circle.lefthalf.filled")
+                                    .frame(minHeight: 24)
+                            }
+                            .buttonStyle(.bordered)
+
+                            Button {
+                                selectedHelpTopic = .privacyAndSecurity
+                            } label: {
+                                Label("Privacy", systemImage: "lock.shield")
+                                    .frame(minHeight: 24)
+                            }
+                            .buttonStyle(.bordered)
                         }
-                        .buttonStyle(.bordered)
                     }
                 }
                 .padding(.trailing, 4)

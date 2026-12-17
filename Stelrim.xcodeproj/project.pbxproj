@@ -21,9 +21,14 @@
 		A10000120000000000000001 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000001 /* CameraPreviewView.swift */; };
 		A10000130000000000000001 /* AudioCaptureSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000001 /* AudioCaptureSettings.swift */; };
 		A10000140000000000000001 /* MicrophoneDiscoveryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000160000000000000001 /* MicrophoneDiscoveryService.swift */; };
+		A10000150000000000000001 /* KeychainSecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000170000000000000001 /* KeychainSecretStore.swift */; };
+		A10000160000000000000001 /* AIKeyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000180000000000000001 /* AIKeyModels.swift */; };
+		A10000170000000000000001 /* AIKeyChainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000190000000000000001 /* AIKeyChainManager.swift */; };
+		A10000180000000000000001 /* AIKeysManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000200000000000000001 /* AIKeysManagementView.swift */; };
 		A20000010000000000000001 /* StelrimShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* StelrimShellTests.swift */; };
 		A20000020000000000000001 /* CaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000020000000000000001 /* CaptureSettingsTests.swift */; };
 		A20000030000000000000001 /* AudioCaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000030000000000000001 /* AudioCaptureSettingsTests.swift */; };
+		A20000040000000000000001 /* AIKeyManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000040000000000000001 /* AIKeyManagerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -53,9 +58,14 @@
 		B10000140000000000000001 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
 		B10000150000000000000001 /* AudioCaptureSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureSettings.swift; sourceTree = "<group>"; };
 		B10000160000000000000001 /* MicrophoneDiscoveryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneDiscoveryService.swift; sourceTree = "<group>"; };
+		B10000170000000000000001 /* KeychainSecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSecretStore.swift; sourceTree = "<group>"; };
+		B10000180000000000000001 /* AIKeyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeyModels.swift; sourceTree = "<group>"; };
+		B10000190000000000000001 /* AIKeyChainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeyChainManager.swift; sourceTree = "<group>"; };
+		B10000200000000000000001 /* AIKeysManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeysManagementView.swift; sourceTree = "<group>"; };
 		B20000010000000000000001 /* StelrimShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StelrimShellTests.swift; sourceTree = "<group>"; };
 		B20000020000000000000001 /* CaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSettingsTests.swift; sourceTree = "<group>"; };
 		B20000030000000000000001 /* AudioCaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureSettingsTests.swift; sourceTree = "<group>"; };
+		B20000040000000000000001 /* AIKeyManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeyManagerTests.swift; sourceTree = "<group>"; };
 		P10000010000000000000001 /* Stelrim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stelrim.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		P20000010000000000000001 /* StelrimTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StelrimTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -90,6 +100,7 @@
 		G10000010000000000000001 /* Stelrim */ = {
 			isa = PBXGroup;
 			children = (
+				G10000060000000000000001 /* AI */,
 				G10000020000000000000001 /* App */,
 				G10000050000000000000001 /* Audio */,
 				G10000040000000000000001 /* Capture */,
@@ -100,6 +111,16 @@
 				B10000070000000000000001 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Stelrim;
+			sourceTree = "<group>";
+		};
+		G10000060000000000000001 /* AI */ = {
+			isa = PBXGroup;
+			children = (
+				B10000170000000000000001 /* KeychainSecretStore.swift */,
+				B10000180000000000000001 /* AIKeyModels.swift */,
+				B10000190000000000000001 /* AIKeyChainManager.swift */,
+			);
+			path = AI;
 			sourceTree = "<group>";
 		};
 		G10000050000000000000001 /* Audio */ = {
@@ -138,6 +159,7 @@
 				B10000050000000000000001 /* ContentView.swift */,
 				B10000060000000000000001 /* HelpDocumentSheet.swift */,
 				B10000140000000000000001 /* CameraPreviewView.swift */,
+				B10000200000000000000001 /* AIKeysManagementView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -148,6 +170,7 @@
 				B20000010000000000000001 /* StelrimShellTests.swift */,
 				B20000020000000000000001 /* CaptureSettingsTests.swift */,
 				B20000030000000000000001 /* AudioCaptureSettingsTests.swift */,
+				B20000040000000000000001 /* AIKeyManagerTests.swift */,
 			);
 			path = StelrimTests;
 			sourceTree = "<group>";
@@ -265,6 +288,10 @@
 				A10000120000000000000001 /* CameraPreviewView.swift in Sources */,
 				A10000130000000000000001 /* AudioCaptureSettings.swift in Sources */,
 				A10000140000000000000001 /* MicrophoneDiscoveryService.swift in Sources */,
+				A10000150000000000000001 /* KeychainSecretStore.swift in Sources */,
+				A10000160000000000000001 /* AIKeyModels.swift in Sources */,
+				A10000170000000000000001 /* AIKeyChainManager.swift in Sources */,
+				A10000180000000000000001 /* AIKeysManagementView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -275,6 +302,7 @@
 				A20000010000000000000001 /* StelrimShellTests.swift in Sources */,
 				A20000020000000000000001 /* CaptureSettingsTests.swift in Sources */,
 				A20000030000000000000001 /* AudioCaptureSettingsTests.swift in Sources */,
+				A20000040000000000000001 /* AIKeyManagerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
