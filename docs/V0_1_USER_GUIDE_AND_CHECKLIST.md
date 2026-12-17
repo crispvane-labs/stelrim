@@ -66,6 +66,7 @@
 - [ ] `Help` → `Insert Search Operator` opens the search bar with quick-insert operator chips ready.
 
 ### 7. Feature 7 — Local Network Camera (`rtsp://` / HLS) Input for Bridged Ring & IP Cameras
+- [x] **F7 (`v0.1.0-f7`, `2026-12-18`):** Verified PASS on local macOS (`30/30` XCTest, `0` audit findings). Phase 2 MVP complete.
 - [ ] Local LAN HLS (`.m3u8`) and `rtsp://`/`rtsps://` camera URLs can be added, selected, persisted, and deleted cleanly.
 - [ ] Malformed, non-LAN cleartext `http://`, `file://`, and shell-injection URLs are rejected with clear error messages, and any embedded credentials are redacted from UI display.
 - [ ] Switching back from a network camera to a native `AVFoundation` camera resumes live 9:16 preview cleanly.
