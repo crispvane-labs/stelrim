@@ -54,9 +54,15 @@
 - [ ] Multilingual captions (English, Mandarin, Korean, Japanese, Auto-Detect) display with clear EU AI Act Art. 50 `"AI-Generated Captions"` label and export cleanly to `.srt`.
 
 ### 5. Feature 5 — Rounded-Corner Light/Dark Safe-Zone Caption Burner onto `.mp4`
+- [x] **F5 (`v0.1.0-f5`, `2026-12-18`):** Verified PASS on local macOS (`22/22` XCTest, `0` audit findings).
 - [ ] Strictly two caption colour schemes are offered: **Caption Light Mode** (`#FFFFFF` background, `#000000` text) and **Caption Dark Mode** (`#000000` background, `#FFFFFF` text).
 - [ ] Live preview and burned-in `.mp4` render all **4 rounded corners** positioned above the bottom `18%` YouTube Shorts overlay and clear of the right-edge mobile buttons.
 - [ ] Burned-in `.mp4` plays cleanly in QuickTime Player with synchronized `48 kHz` AAC audio and multilingual captions across `720p`, `1080p`, and `4K`.
+
+### 6. Feature 6 — Tockslip/Sheafmark Boolean Search for Local Recordings & Captions
+- [ ] Saved and captioned Shorts automatically index locally (zero PII, zero API keys).
+- [ ] Boolean queries (`AND`, `OR`, `NOT`, `(...)`, `"exact phrase"`, `-exclude`, `prefix*`) and qualifiers (`lang:`, `res:`, `fps:`, `date:`, `theme:`) filter recordings accurately.
+- [ ] `Help` → `Insert Search Operator` opens the search bar with quick-insert operator chips ready.
 
 ### 2. Visual Layout, Responsiveness & WCAG 2.2 AA Accessibility
 - [ ] Light Mode, Dark Mode, High Contrast, and Reduce Transparency render with legible contrast (`>= 4.5:1`).

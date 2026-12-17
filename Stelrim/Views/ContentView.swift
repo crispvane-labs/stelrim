@@ -3,8 +3,10 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var themeManager: AppThemeManager
     @ObservedObject var aiKeyManager: AIKeyChainManager
+    @ObservedObject var libraryStore: ShortsLibraryStore
     @Binding var selectedHelpTopic: HelpTopic?
     @Binding var isShowingAIKeysSheet: Bool
+    @Binding var isShowingLibrarySearchSheet: Bool
     @StateObject private var captureController = VerticalCaptureController()
     @StateObject private var captionController = CaptionGenerationController()
 
@@ -439,8 +441,20 @@ struct ContentView: View {
 
                     Divider()
 
-                    // AI API Keys, Appearance & Privacy Quick Actions
+                    // AI API Keys, Library Search, Appearance & Privacy Quick Actions
                     VStack(alignment: .leading, spacing: 8) {
+                        Button {
+                            isShowingLibrarySearchSheet = true
+                        } label: {
+                            Label(
+                                "Search Local Shorts (\(libraryStore.items.count))",
+                                systemImage: "magnifyingglass"
+                            )
+                            .frame(maxWidth: .infinity, minHeight: 26)
+                        }
+                        .buttonStyle(.bordered)
+                        .accessibilityHint("Opens Boolean and operator search for your locally recorded Shorts and captions")
+
                         Button {
                             isShowingAIKeysSheet = true
                         } label: {
@@ -480,6 +494,25 @@ struct ContentView: View {
         .frame(minWidth: 740, minHeight: 560)
         .task {
             await captureController.bootstrapCameraSession()
+        }
+        .onChange(of: captureController.lastSavedVideoURL) { _, newURL in
+            if let url = newURL {
+                libraryStore.recordSavedShort(
+                    fileName: url.lastPathComponent,
+                    settings: captureController.settings
+                )
+            }
+        }
+        .onChange(of: captionController.result) { _, newResult in
+            if let result = newResult,
+               let sourceURL = captionController.lastSourceVideoURL ?? captureController.lastSavedVideoURL {
+                libraryStore.updateCaptions(
+                    forFileName: sourceURL.lastPathComponent,
+                    languageCode: captionController.selectedLanguage.rawValue,
+                    captionTheme: captionController.selectedColorScheme,
+                    segments: result.segments
+                )
+            }
         }
     }
 }
