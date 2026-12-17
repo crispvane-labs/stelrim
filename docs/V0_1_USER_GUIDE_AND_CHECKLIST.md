@@ -60,9 +60,15 @@
 - [ ] Burned-in `.mp4` plays cleanly in QuickTime Player with synchronized `48 kHz` AAC audio and multilingual captions across `720p`, `1080p`, and `4K`.
 
 ### 6. Feature 6 — Tockslip/Sheafmark Boolean Search for Local Recordings & Captions
+- [x] **F6 (`v0.1.0-f6`, `2026-12-18`):** Verified PASS on local macOS (`26/26` XCTest, `0` audit findings).
 - [ ] Saved and captioned Shorts automatically index locally (zero PII, zero API keys).
 - [ ] Boolean queries (`AND`, `OR`, `NOT`, `(...)`, `"exact phrase"`, `-exclude`, `prefix*`) and qualifiers (`lang:`, `res:`, `fps:`, `date:`, `theme:`) filter recordings accurately.
 - [ ] `Help` → `Insert Search Operator` opens the search bar with quick-insert operator chips ready.
+
+### 7. Feature 7 — Local Network Camera (`rtsp://` / HLS) Input for Bridged Ring & IP Cameras
+- [ ] Local LAN HLS (`.m3u8`) and `rtsp://`/`rtsps://` camera URLs can be added, selected, persisted, and deleted cleanly.
+- [ ] Malformed, non-LAN cleartext `http://`, `file://`, and shell-injection URLs are rejected with clear error messages, and any embedded credentials are redacted from UI display.
+- [ ] Switching back from a network camera to a native `AVFoundation` camera resumes live 9:16 preview cleanly.
 
 ### 2. Visual Layout, Responsiveness & WCAG 2.2 AA Accessibility
 - [ ] Light Mode, Dark Mode, High Contrast, and Reduce Transparency render with legible contrast (`>= 4.5:1`).

@@ -9,6 +9,8 @@ struct ContentView: View {
     @Binding var isShowingLibrarySearchSheet: Bool
     @StateObject private var captureController = VerticalCaptureController()
     @StateObject private var captionController = CaptionGenerationController()
+    @StateObject private var networkCameraStore = NetworkCameraStore()
+    @State private var isShowingNetworkCamerasSheet = false
 
     private var formattedElapsed: String {
         let total = Int(captureController.elapsedSeconds)
@@ -25,7 +27,14 @@ struct ContentView: View {
         HStack(spacing: 24) {
             // Strict 9:16 Vertical YouTube Shorts Stage
             ZStack {
-                if captureController.discoveryService.authorizationState == .authorized {
+                if let activeNetCam = networkCameraStore.activeCamera {
+                    NetworkCameraStageView(
+                        source: activeNetCam,
+                        onReturnToNativeCamera: {
+                            networkCameraStore.activeNetworkCameraID = nil
+                        }
+                    )
+                } else if captureController.discoveryService.authorizationState == .authorized {
                     CameraPreviewView(session: captureController.session)
                         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 } else {
@@ -172,6 +181,22 @@ struct ContentView: View {
                             .labelsHidden()
                             .disabled(captureController.isRecording)
                         }
+
+                        Button {
+                            isShowingNetworkCamerasSheet = true
+                        } label: {
+                            Label(
+                                networkCameraStore.cameras.isEmpty
+                                    ? "Network / Ring Bridge Cameras…"
+                                    : "Network / Ring Bridge Cameras (\(networkCameraStore.cameras.count))",
+                                systemImage: "network"
+                            )
+                            .frame(maxWidth: .infinity, minHeight: 24)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .disabled(captureController.isRecording)
+                        .accessibilityHint("Configure local RTSP or HLS network camera streams such as Homebridge or Scrypted Ring bridges")
                     }
 
                     // Microphone Source & Live VU Meter
@@ -494,6 +519,10 @@ struct ContentView: View {
         .frame(minWidth: 740, minHeight: 560)
         .task {
             await captureController.bootstrapCameraSession()
+        }
+        .sheet(isPresented: $isShowingNetworkCamerasSheet) {
+            NetworkCamerasView(store: networkCameraStore)
+                .preferredColorScheme(themeManager.preference.colorScheme)
         }
         .onChange(of: captureController.lastSavedVideoURL) { _, newURL in
             if let url = newURL {
