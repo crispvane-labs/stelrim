@@ -1,5 +1,6 @@
 import AppKit
 import AVFoundation
+import Combine
 import CoreImage
 import Foundation
 import UniformTypeIdentifiers
@@ -294,6 +295,7 @@ public final class VerticalCaptureController: ObservableObject {
     public let discoveryService = CameraDiscoveryService()
     public let microphoneDiscoveryService = MicrophoneDiscoveryService()
     public let saveDestinationManager = SaveDestinationManager()
+    public let preferredSources: PreferredSourcePreferences
 
     @Published public var selectedCameraID: String? {
         didSet { userDefaults.set(selectedCameraID, forKey: Self.selectedCameraKey) }
@@ -343,9 +345,12 @@ public final class VerticalCaptureController: ObservableObject {
     private var recordingTimer: Timer?
     private var accumulatedActiveSeconds: TimeInterval = 0
     private var currentSegmentStartDate: Date?
+    private var cancellables: Set<AnyCancellable> = []
+    private var hasBootstrappedSession = false
 
     public init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
+        self.preferredSources = PreferredSourcePreferences(userDefaults: userDefaults)
 
         let savedRes = userDefaults.string(forKey: Self.resolutionKey).flatMap(VideoResolutionPreset.init(rawValue:)) ?? .p1080
         let savedFPSRaw = userDefaults.integer(forKey: Self.frameRateKey)
@@ -372,6 +377,102 @@ public final class VerticalCaptureController: ObservableObject {
                 self?.liveAudioLevel = level
             }
         }
+
+        bindAutoSwitchObservers()
+    }
+
+    private func bindAutoSwitchObservers() {
+        discoveryService.$cameras
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.applyPreferredCameraIfAvailable(forceConfigure: false)
+            }
+            .store(in: &cancellables)
+
+        microphoneDiscoveryService.$microphones
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.applyPreferredMicrophoneIfAvailable(forceConfigure: false)
+            }
+            .store(in: &cancellables)
+
+        preferredSources.$preferredCameraID
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.applyPreferredCameraIfAvailable(forceConfigure: false)
+            }
+            .store(in: &cancellables)
+
+        preferredSources.$preferredMicrophoneID
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.applyPreferredMicrophoneIfAvailable(forceConfigure: false)
+            }
+            .store(in: &cancellables)
+    }
+
+    private func isCaptureDeviceWorking(_ uniqueID: String) -> Bool {
+        guard let device = AVCaptureDevice(uniqueID: uniqueID) else { return false }
+        return device.isConnected && !device.isSuspended
+    }
+
+    public func applyPreferredCameraIfAvailable(forceConfigure: Bool = false) {
+        guard hasBootstrappedSession, !isRecording else { return }
+        guard discoveryService.authorizationState == .authorized else { return }
+
+        let candidates = discoveryService.cameras.map { cam in
+            PreferredDeviceCandidate(
+                id: cam.id,
+                localizedName: cam.localizedName,
+                isWorking: isCaptureDeviceWorking(cam.id)
+            )
+        }
+
+        guard let targetID = PreferredSourceResolver.resolveTargetDeviceID(
+            preferredID: preferredSources.preferredCameraID,
+            preferredName: preferredSources.preferredCameraName,
+            currentSelectedID: selectedCameraID,
+            availableDevices: candidates
+        ) else {
+            statusMessage = "No camera detected. Connect a webcam or iPhone Continuity Camera."
+            return
+        }
+
+        if forceConfigure || targetID != selectedCameraID {
+            selectedCameraID = targetID
+            configureVideoInput(for: targetID)
+        }
+    }
+
+    public func applyPreferredMicrophoneIfAvailable(forceConfigure: Bool = false) {
+        guard hasBootstrappedSession, !isRecording else { return }
+        guard microphoneDiscoveryService.authorizationState == .authorized else { return }
+
+        let candidates = microphoneDiscoveryService.microphones.map { mic in
+            PreferredDeviceCandidate(
+                id: mic.id,
+                localizedName: mic.localizedName,
+                isWorking: isCaptureDeviceWorking(mic.id)
+            )
+        }
+
+        guard let targetID = PreferredSourceResolver.resolveTargetDeviceID(
+            preferredID: preferredSources.preferredMicrophoneID,
+            preferredName: preferredSources.preferredMicrophoneName,
+            currentSelectedID: selectedMicrophoneID,
+            availableDevices: candidates
+        ) else {
+            return
+        }
+
+        if forceConfigure || targetID != selectedMicrophoneID {
+            selectedMicrophoneID = targetID
+            configureAudioInput(for: targetID)
+        }
     }
 
     private static func currentMicModeName() -> String {
@@ -397,6 +498,7 @@ public final class VerticalCaptureController: ObservableObject {
 
     public func bootstrapCameraSession() async {
         errorMessage = nil
+        hasBootstrappedSession = true
         refreshMicMode()
 
         let cameraAuthorized = await discoveryService.requestAccessIfNeeded()
@@ -406,25 +508,11 @@ public final class VerticalCaptureController: ObservableObject {
             statusMessage = "Camera access is required for live 9:16 preview."
             errorMessage = "Camera permission denied. Enable Stelrim under System Settings > Privacy & Security > Camera."
         } else {
-            if let savedID = selectedCameraID,
-               discoveryService.cameras.contains(where: { $0.id == savedID }) {
-                configureVideoInput(for: savedID)
-            } else if let firstCam = discoveryService.cameras.first {
-                selectedCameraID = firstCam.id
-                configureVideoInput(for: firstCam.id)
-            } else {
-                statusMessage = "No camera detected. Connect a webcam or iPhone Continuity Camera."
-            }
+            applyPreferredCameraIfAvailable(forceConfigure: true)
         }
 
         if micAuthorized {
-            if let savedMicID = selectedMicrophoneID,
-               microphoneDiscoveryService.microphones.contains(where: { $0.id == savedMicID }) {
-                configureAudioInput(for: savedMicID)
-            } else if let firstMic = microphoneDiscoveryService.microphones.first {
-                selectedMicrophoneID = firstMic.id
-                configureAudioInput(for: firstMic.id)
-            }
+            applyPreferredMicrophoneIfAvailable(forceConfigure: true)
         }
         refreshMicMode()
     }
@@ -592,6 +680,9 @@ public final class VerticalCaptureController: ObservableObject {
             errorMessage = error.localizedDescription
             statusMessage = "Recording stopped."
         }
+
+        applyPreferredCameraIfAvailable(forceConfigure: false)
+        applyPreferredMicrophoneIfAvailable(forceConfigure: false)
     }
 
     public func openSystemCameraPrivacySettings() {
@@ -607,8 +698,8 @@ public final class VerticalCaptureController: ObservableObject {
         let sampleDelegate = self.sampleDelegate
         let captureQueue = self.captureQueue
 
-        captureQueue.async {
-            guard let device = AVCaptureDevice(uniqueID: cameraID) else {
+        captureQueue.async { [weak self] in
+            guard let device = AVCaptureDevice(uniqueID: cameraID), device.isConnected, !device.isSuspended else {
                 Task { @MainActor [weak self] in
                     self?.errorMessage = "Selected camera is unavailable."
                 }
@@ -678,8 +769,8 @@ public final class VerticalCaptureController: ObservableObject {
         let sampleDelegate = self.sampleDelegate
         let audioQueue = self.audioQueue
 
-        captureQueue.async {
-            guard let device = AVCaptureDevice(uniqueID: microphoneID) else {
+        captureQueue.async { [weak self] in
+            guard let device = AVCaptureDevice(uniqueID: microphoneID), device.isConnected, !device.isSuspended else {
                 Task { @MainActor [weak self] in
                     self?.errorMessage = "Selected microphone is unavailable."
                 }

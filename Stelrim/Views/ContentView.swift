@@ -4,10 +4,10 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var themeManager: AppThemeManager
     @ObservedObject var aiKeyManager: AIKeyChainManager
+    @ObservedObject var captureController: VerticalCaptureController
     @Binding var selectedHelpTopic: HelpTopic?
     @Binding var isShowingAIKeysSheet: Bool
 
-    @StateObject private var captureController = VerticalCaptureController()
     @StateObject private var captionController = CaptionGenerationController()
     @StateObject private var networkCameraStore = NetworkCameraStore()
     @State private var isShowingNetworkCamerasSheet = false

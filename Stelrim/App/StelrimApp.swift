@@ -6,8 +6,10 @@ struct StelrimApp: App {
     @NSApplicationDelegateAdaptor(StelrimAppDelegate.self) private var appDelegate
     @StateObject private var themeManager = AppThemeManager()
     @StateObject private var aiKeyManager = AIKeyChainManager()
+    @StateObject private var captureController = VerticalCaptureController()
     @State private var selectedHelpTopic: HelpTopic?
     @State private var isShowingAIKeysSheet = false
+    @State private var isShowingPreferredSourcesSheet = false
     @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
@@ -15,6 +17,7 @@ struct StelrimApp: App {
             ContentView(
                 themeManager: themeManager,
                 aiKeyManager: aiKeyManager,
+                captureController: captureController,
                 selectedHelpTopic: $selectedHelpTopic,
                 isShowingAIKeysSheet: $isShowingAIKeysSheet
             )
@@ -36,6 +39,10 @@ struct StelrimApp: App {
                 AIKeysManagementView(keyManager: aiKeyManager)
                     .preferredColorScheme(themeManager.preference.colorScheme)
             }
+            .sheet(isPresented: $isShowingPreferredSourcesSheet) {
+                PreferredSourcesSettingsView(captureController: captureController)
+                    .preferredColorScheme(themeManager.preference.colorScheme)
+            }
         }
         .commands {
             CommandMenu("Settings") {
@@ -43,6 +50,11 @@ struct StelrimApp: App {
                     isShowingAIKeysSheet = true
                 }
                 .keyboardShortcut("k", modifiers: [.command, .shift])
+
+                Button("Preferred Camera & Microphone…") {
+                    isShowingPreferredSourcesSheet = true
+                }
+                .keyboardShortcut("p", modifiers: [.command, .shift])
 
                 Button("Switch App Light/Dark modes") {
                     themeManager.toggleLightDarkMode()

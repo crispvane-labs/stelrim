@@ -35,6 +35,8 @@
 		A10000300000000000000001 /* NetworkCameraStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000320000000000000001 /* NetworkCameraStore.swift */; };
 		A10000310000000000000001 /* NetworkCamerasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000330000000000000001 /* NetworkCamerasView.swift */; };
 		A10000320000000000000001 /* SaveDestinationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000340000000000000001 /* SaveDestinationManager.swift */; };
+		A10000330000000000000001 /* PreferredSourcePreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000350000000000000001 /* PreferredSourcePreferences.swift */; };
+		A10000340000000000000001 /* PreferredSourcesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000360000000000000001 /* PreferredSourcesSettingsView.swift */; };
 		A20000010000000000000001 /* StelrimShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* StelrimShellTests.swift */; };
 		A20000020000000000000001 /* CaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000020000000000000001 /* CaptureSettingsTests.swift */; };
 		A20000030000000000000001 /* AudioCaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000030000000000000001 /* AudioCaptureSettingsTests.swift */; };
@@ -42,6 +44,7 @@
 		A20000050000000000000001 /* CaptionWaterfallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000050000000000000001 /* CaptionWaterfallTests.swift */; };
 		A20000060000000000000001 /* CaptionBurnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000060000000000000001 /* CaptionBurnerTests.swift */; };
 		A20000080000000000000001 /* NetworkCameraTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000080000000000000001 /* NetworkCameraTests.swift */; };
+		A20000090000000000000001 /* PreferredSourcePreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000090000000000000001 /* PreferredSourcePreferencesTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -85,6 +88,8 @@
 		B10000320000000000000001 /* NetworkCameraStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCameraStore.swift; sourceTree = "<group>"; };
 		B10000330000000000000001 /* NetworkCamerasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCamerasView.swift; sourceTree = "<group>"; };
 		B10000340000000000000001 /* SaveDestinationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveDestinationManager.swift; sourceTree = "<group>"; };
+		B10000350000000000000001 /* PreferredSourcePreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredSourcePreferences.swift; sourceTree = "<group>"; };
+		B10000360000000000000001 /* PreferredSourcesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredSourcesSettingsView.swift; sourceTree = "<group>"; };
 		B20000010000000000000001 /* StelrimShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StelrimShellTests.swift; sourceTree = "<group>"; };
 		B20000020000000000000001 /* CaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSettingsTests.swift; sourceTree = "<group>"; };
 		B20000030000000000000001 /* AudioCaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureSettingsTests.swift; sourceTree = "<group>"; };
@@ -92,6 +97,7 @@
 		B20000050000000000000001 /* CaptionWaterfallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionWaterfallTests.swift; sourceTree = "<group>"; };
 		B20000060000000000000001 /* CaptionBurnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionBurnerTests.swift; sourceTree = "<group>"; };
 		B20000080000000000000001 /* NetworkCameraTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCameraTests.swift; sourceTree = "<group>"; };
+		B20000090000000000000001 /* PreferredSourcePreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredSourcePreferencesTests.swift; sourceTree = "<group>"; };
 		P10000010000000000000001 /* Stelrim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stelrim.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		P20000010000000000000001 /* StelrimTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StelrimTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -189,6 +195,7 @@
 				B10000120000000000000001 /* CameraDiscoveryService.swift */,
 				B10000130000000000000001 /* VerticalCaptureController.swift */,
 				B10000340000000000000001 /* SaveDestinationManager.swift */,
+				B10000350000000000000001 /* PreferredSourcePreferences.swift */,
 			);
 			path = Capture;
 			sourceTree = "<group>";
@@ -212,6 +219,7 @@
 				B10000140000000000000001 /* CameraPreviewView.swift */,
 				B10000200000000000000001 /* AIKeysManagementView.swift */,
 				B10000330000000000000001 /* NetworkCamerasView.swift */,
+				B10000360000000000000001 /* PreferredSourcesSettingsView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -226,6 +234,7 @@
 				B20000050000000000000001 /* CaptionWaterfallTests.swift */,
 				B20000060000000000000001 /* CaptionBurnerTests.swift */,
 				B20000080000000000000001 /* NetworkCameraTests.swift */,
+				B20000090000000000000001 /* PreferredSourcePreferencesTests.swift */,
 			);
 			path = StelrimTests;
 			sourceTree = "<group>";
@@ -357,6 +366,8 @@
 				A10000300000000000000001 /* NetworkCameraStore.swift in Sources */,
 				A10000310000000000000001 /* NetworkCamerasView.swift in Sources */,
 				A10000320000000000000001 /* SaveDestinationManager.swift in Sources */,
+				A10000330000000000000001 /* PreferredSourcePreferences.swift in Sources */,
+				A10000340000000000000001 /* PreferredSourcesSettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -371,6 +382,7 @@
 				A20000050000000000000001 /* CaptionWaterfallTests.swift in Sources */,
 				A20000060000000000000001 /* CaptionBurnerTests.swift in Sources */,
 				A20000080000000000000001 /* NetworkCameraTests.swift in Sources */,
+				A20000090000000000000001 /* PreferredSourcePreferencesTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
