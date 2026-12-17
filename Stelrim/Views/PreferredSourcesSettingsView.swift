@@ -152,7 +152,7 @@ struct PreferredSourcesSettingsView: View {
                     preferredSources.setPreferredCamera(id: nil, name: nil)
                     preferredSources.setPreferredMicrophone(id: nil, name: nil)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.bordered)
                 .disabled(
                     captureController.isRecording
                     || (preferredSources.preferredCameraID == nil && preferredSources.preferredMicrophoneID == nil)

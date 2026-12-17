@@ -7,6 +7,8 @@ public final class CaptionGenerationController: ObservableObject {
     public static let captionsEnabledKey = "stelrim.captions.enabled.v1"
     public static let languageStorageKey = "stelrim.captions.language.v1"
     public static let colorSchemeStorageKey = "stelrim.captions.colorScheme.v1"
+    public static let fontStyleStorageKey = "stelrim.captions.fontStyle.v1"
+    public static let fontSizeStorageKey = "stelrim.captions.fontSize.v1"
     public static let positionXStorageKey = "stelrim.captions.posX.v1"
     public static let positionYStorageKey = "stelrim.captions.posY.v1"
     public static let customCaptionTextStorageKey = "stelrim.captions.customText.v1"
@@ -19,6 +21,12 @@ public final class CaptionGenerationController: ObservableObject {
     }
     @Published public var selectedColorScheme: CaptionColorScheme {
         didSet { userDefaults.set(selectedColorScheme.rawValue, forKey: Self.colorSchemeStorageKey) }
+    }
+    @Published public var selectedFontStyle: CaptionFontStyle {
+        didSet { userDefaults.set(selectedFontStyle.rawValue, forKey: Self.fontStyleStorageKey) }
+    }
+    @Published public var selectedFontSize: CaptionFontSize {
+        didSet { userDefaults.set(selectedFontSize.rawValue, forKey: Self.fontSizeStorageKey) }
     }
     @Published public var captionPosition: CaptionNormalizedPosition {
         didSet {
@@ -65,6 +73,20 @@ public final class CaptionGenerationController: ObservableObject {
             self.selectedColorScheme = storedScheme
         } else {
             self.selectedColorScheme = .dark
+        }
+
+        if let rawFontStyle = userDefaults.string(forKey: Self.fontStyleStorageKey),
+           let storedStyle = CaptionFontStyle(rawValue: rawFontStyle) {
+            self.selectedFontStyle = storedStyle
+        } else {
+            self.selectedFontStyle = .systemSans
+        }
+
+        if let rawFontSize = userDefaults.string(forKey: Self.fontSizeStorageKey),
+           let storedSize = CaptionFontSize(rawValue: rawFontSize) {
+            self.selectedFontSize = storedSize
+        } else {
+            self.selectedFontSize = .medium
         }
 
         if userDefaults.object(forKey: Self.positionXStorageKey) != nil,
@@ -183,7 +205,9 @@ public final class CaptionGenerationController: ObservableObject {
                 outputVideoURL: destinationURL,
                 segments: result.segments,
                 colorScheme: selectedColorScheme,
-                normalizedPosition: captionPosition
+                normalizedPosition: captionPosition,
+                fontStyle: selectedFontStyle,
+                fontSize: selectedFontSize
             )
             statusMessage = "Saved captioned Short: \(destinationURL.lastPathComponent)"
         } catch {

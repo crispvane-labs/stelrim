@@ -30,7 +30,9 @@ public enum CaptionPillRenderer {
         text: String,
         canvasSize: CGSize,
         colorScheme: CaptionColorScheme,
-        normalizedPosition: CaptionNormalizedPosition = .default
+        normalizedPosition: CaptionNormalizedPosition = .default,
+        fontStyle: CaptionFontStyle = .systemSans,
+        fontSize: CaptionFontSize = .medium
     ) -> CIImage? {
         let cleanText = CaptionSanitizer.sanitizeText(text)
         guard !cleanText.isEmpty, canvasSize.width > 0, canvasSize.height > 0 else { return nil }
@@ -40,7 +42,8 @@ public enum CaptionPillRenderer {
         paragraphStyle.alignment = .center
         paragraphStyle.lineBreakMode = .byWordWrapping
 
-        let font = NSFont.systemFont(ofSize: layout.fontSize, weight: .bold)
+        let scaledPointSize = max(14, (layout.fontSize * fontSize.scaleMultiplier).rounded())
+        let font = fontStyle.makeNSFont(size: scaledPointSize)
         let textColor = NSColor(cgColor: colorScheme.textCGColor) ?? (colorScheme == .light ? .black : .white)
 
         let attributes: [NSAttributedString.Key: Any] = [
@@ -125,7 +128,9 @@ public enum CaptionVideoBurner {
         outputVideoURL: URL,
         segments: [CaptionSegment],
         colorScheme: CaptionColorScheme,
-        normalizedPosition: CaptionNormalizedPosition = .default
+        normalizedPosition: CaptionNormalizedPosition = .default,
+        fontStyle: CaptionFontStyle = .systemSans,
+        fontSize: CaptionFontSize = .medium
     ) async throws -> URL {
         let sanitizedSegments = CaptionSanitizer.sanitizeSegments(segments)
         guard !sanitizedSegments.isEmpty else {
@@ -150,7 +155,9 @@ public enum CaptionVideoBurner {
                 text: segment.text,
                 canvasSize: renderSize,
                 colorScheme: colorScheme,
-                normalizedPosition: normalizedPosition
+                normalizedPosition: normalizedPosition,
+                fontStyle: fontStyle,
+                fontSize: fontSize
             ) {
                 renderedCache[segment.id] = overlay
             }

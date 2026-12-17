@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var isHoveringCaptionBox = false
     @State private var dragStartPosition: CaptionNormalizedPosition?
     @State private var previewWidth: CGFloat = 280
+    @State private var cameraPickerWidth: CGFloat = 180
 
     private var formattedElapsed: String {
         let total = Int(captureController.elapsedSeconds)
@@ -97,7 +98,13 @@ struct ContentView: View {
 
                             ZStack(alignment: .topTrailing) {
                                 Text(previewText)
-                                    .font(.system(size: max(11, geo.size.width * 0.044), weight: .bold))
+                                    .font(
+                                        .system(
+                                            size: max(10, geo.size.width * 0.044 * captionController.selectedFontSize.scaleMultiplier),
+                                            weight: .bold,
+                                            design: captionController.selectedFontStyle.swiftUIDesign
+                                        )
+                                    )
                                     .multilineTextAlignment(.center)
                                     .lineLimit(3)
                                     .foregroundStyle(captionController.selectedColorScheme.swiftUIForeground)
@@ -314,6 +321,13 @@ struct ContentView: View {
                             }
                             .labelsHidden()
                             .disabled(captureController.isRecording)
+                            .onGeometryChange(for: CGFloat.self) { proxy in
+                                proxy.size.width
+                            } action: { newWidth in
+                                if newWidth > 0 {
+                                    cameraPickerWidth = newWidth
+                                }
+                            }
                         }
 
                         Button {
@@ -323,10 +337,13 @@ struct ContentView: View {
                                 networkCameraStore.cameras.isEmpty ? "Add Network Camera…" : "Network Cameras (\(networkCameraStore.cameras.count))",
                                 systemImage: "network"
                             )
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .frame(maxWidth: .infinity, minHeight: 24)
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
+                        .frame(width: cameraPickerWidth)
                         .disabled(captureController.isRecording)
                     }
 
@@ -377,18 +394,9 @@ struct ContentView: View {
                             .labelsHidden()
                             .disabled(captureController.isRecording)
 
-                            // macOS Mic Mode Selector (Voice Isolation / Standard / Wide Spectrum)
-                            HStack {
-                                Label("Mic Mode: \(captureController.activeMicModeName)", systemImage: "waveform.and.mic")
-                                    .font(.caption.bold())
-                                Spacer()
-                                Button("Select Mic Mode…") {
-                                    captureController.openSystemMicModePicker()
-                                }
-                                .buttonStyle(.bordered)
-                                .controlSize(.small)
-                                .help("Choose Voice Isolation, Standard, or Wide Spectrum in macOS Mic Mode")
-                            }
+                            // Dynamic macOS Mic Mode readout (Voice Isolation / Standard / Wide Spectrum)
+                            Label("Mic Mode: \(captureController.activeMicModeName)", systemImage: "waveform.and.mic")
+                                .font(.caption.bold())
 
                             // Live VU Meter
                             HStack(spacing: 8) {
@@ -448,22 +456,12 @@ struct ContentView: View {
                             .disabled(captureController.isRecording)
                         }
 
-                        HStack(spacing: 8) {
-                            if captureController.saveDestinationManager.isCustomFolder {
-                                Button("Reset to Documents/Stelrim") {
-                                    captureController.saveDestinationManager.resetToDefaultDocumentsFolder()
-                                }
-                                .buttonStyle(.borderless)
-                                .font(.caption)
-                                .disabled(captureController.isRecording)
+                        if let lastURL = captureController.lastSavedVideoURL {
+                            Button("Reveal Last Video in Finder") {
+                                captureController.saveDestinationManager.revealInFinder(lastURL)
                             }
-                            if let lastURL = captureController.lastSavedVideoURL {
-                                Button("Reveal Last Video in Finder") {
-                                    captureController.saveDestinationManager.revealInFinder(lastURL)
-                                }
-                                .buttonStyle(.borderless)
-                                .font(.caption)
-                            }
+                            .buttonStyle(.borderless)
+                            .font(.caption)
                         }
 
                         if let saveError = captureController.saveDestinationManager.lastErrorMessage {
@@ -533,6 +531,22 @@ struct ContentView: View {
                         Picker("Caption Colour Scheme", selection: $captionController.selectedColorScheme) {
                             ForEach(CaptionColorScheme.allCases) { scheme in
                                 Text(scheme.shortLabel).tag(scheme)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .disabled(captionController.isBurning)
+
+                        Picker("Caption Font Style", selection: $captionController.selectedFontStyle) {
+                            ForEach(CaptionFontStyle.allCases) { style in
+                                Text(style.displayName).tag(style)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .disabled(captionController.isBurning)
+
+                        Picker("Caption Font Size", selection: $captionController.selectedFontSize) {
+                            ForEach(CaptionFontSize.allCases) { size in
+                                Text(size.displayName).tag(size)
                             }
                         }
                         .pickerStyle(.segmented)

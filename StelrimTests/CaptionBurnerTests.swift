@@ -70,6 +70,8 @@ final class CaptionBurnerTests: XCTestCase {
         controller.captionsEnabled = false
         controller.selectedLanguage = .japanese
         controller.selectedColorScheme = .light
+        controller.selectedFontStyle = .serif
+        controller.selectedFontSize = .large
         controller.captionPosition = CaptionNormalizedPosition(x: 0.35, y: 0.42)
         controller.customCaptionText = "Live Shorts caption"
 
@@ -77,6 +79,8 @@ final class CaptionBurnerTests: XCTestCase {
         XCTAssertFalse(reloaded.captionsEnabled)
         XCTAssertEqual(reloaded.selectedLanguage, .japanese)
         XCTAssertEqual(reloaded.selectedColorScheme, .light)
+        XCTAssertEqual(reloaded.selectedFontStyle, .serif)
+        XCTAssertEqual(reloaded.selectedFontSize, .large)
         XCTAssertEqual(reloaded.captionPosition.x, 0.35, accuracy: 0.0001)
         XCTAssertEqual(reloaded.captionPosition.y, 0.42, accuracy: 0.0001)
         XCTAssertEqual(reloaded.customCaptionText, "Live Shorts caption")
@@ -90,7 +94,6 @@ final class CaptionBurnerTests: XCTestCase {
 
         let manager = SaveDestinationManager(userDefaults: defaults)
         XCTAssertEqual(manager.displayFolderName, "Documents/Stelrim")
-        XCTAssertFalse(manager.isCustomFolder)
         XCTAssertTrue(SaveDestinationManager.defaultDocumentsStelrimURL().path.hasSuffix("/Documents/Stelrim"))
     }
 }

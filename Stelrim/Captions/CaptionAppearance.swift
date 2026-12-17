@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import SwiftUI
@@ -49,6 +50,82 @@ public enum CaptionColorScheme: String, CaseIterable, Identifiable, Codable, Sen
 
     public var swiftUIForeground: Color {
         self == .light ? .black : .white
+    }
+}
+
+/// Font style choices for live caption preview and burned-in MP4 exports.
+public enum CaptionFontStyle: String, CaseIterable, Identifiable, Codable, Sendable {
+    case systemSans = "sans"
+    case rounded = "rounded"
+    case serif = "serif"
+    case monospace = "monospace"
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .systemSans: return "Sans"
+        case .rounded: return "Rounded"
+        case .serif: return "Serif"
+        case .monospace: return "Mono"
+        }
+    }
+
+    public var swiftUIDesign: Font.Design {
+        switch self {
+        case .systemSans: return .default
+        case .rounded: return .rounded
+        case .serif: return .serif
+        case .monospace: return .monospaced
+        }
+    }
+
+    public func makeNSFont(size: CGFloat) -> NSFont {
+        let base = NSFont.systemFont(ofSize: size, weight: .bold)
+        let design: NSFontDescriptor.SystemDesign
+        switch self {
+        case .systemSans:
+            return base
+        case .rounded:
+            design = .rounded
+        case .serif:
+            design = .serif
+        case .monospace:
+            design = .monospaced
+        }
+        if let descriptor = base.fontDescriptor.withDesign(design),
+           let styled = NSFont(descriptor: descriptor, size: size) {
+            return styled
+        }
+        return base
+    }
+}
+
+/// Proportional font size presets for live caption preview and burned-in MP4 exports.
+public enum CaptionFontSize: String, CaseIterable, Identifiable, Codable, Sendable {
+    case small = "small"
+    case medium = "medium"
+    case large = "large"
+    case extraLarge = "xlarge"
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .small: return "Small"
+        case .medium: return "Medium"
+        case .large: return "Large"
+        case .extraLarge: return "XL"
+        }
+    }
+
+    public var scaleMultiplier: CGFloat {
+        switch self {
+        case .small: return 0.78
+        case .medium: return 1.0
+        case .large: return 1.24
+        case .extraLarge: return 1.48
+        }
     }
 }
 

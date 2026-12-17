@@ -7,7 +7,6 @@ public final class SaveDestinationManager: ObservableObject {
     public static let displayNameStorageKey = "stelrim.save.folder.display.v1"
 
     @Published public private(set) var displayFolderName: String
-    @Published public private(set) var isCustomFolder: Bool
     @Published public private(set) var lastErrorMessage: String?
 
     private let userDefaults: UserDefaults
@@ -17,10 +16,8 @@ public final class SaveDestinationManager: ObservableObject {
         if let savedName = userDefaults.string(forKey: Self.displayNameStorageKey),
            userDefaults.data(forKey: Self.bookmarkStorageKey) != nil {
             self.displayFolderName = savedName
-            self.isCustomFolder = true
         } else {
             self.displayFolderName = "Documents/Stelrim"
-            self.isCustomFolder = false
         }
     }
 
@@ -52,19 +49,10 @@ public final class SaveDestinationManager: ObservableObject {
             let label = Self.friendlyDisplayName(for: selectedURL)
             userDefaults.set(label, forKey: Self.displayNameStorageKey)
             displayFolderName = label
-            isCustomFolder = true
             lastErrorMessage = nil
         } catch {
             lastErrorMessage = "Could not remember selected folder: \(error.localizedDescription)"
         }
-    }
-
-    public func resetToDefaultDocumentsFolder() {
-        userDefaults.removeObject(forKey: Self.bookmarkStorageKey)
-        userDefaults.removeObject(forKey: Self.displayNameStorageKey)
-        displayFolderName = "Documents/Stelrim"
-        isCustomFolder = false
-        lastErrorMessage = nil
     }
 
     /// Moves a finalized recording into the user's selected folder (or `Documents/Stelrim` by default).

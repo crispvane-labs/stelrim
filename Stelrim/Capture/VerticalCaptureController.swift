@@ -492,10 +492,6 @@ public final class VerticalCaptureController: ObservableObject {
         activeMicModeName = Self.currentMicModeName()
     }
 
-    public func openSystemMicModePicker() {
-        AVCaptureDevice.showSystemUserInterface(.microphoneModes)
-    }
-
     public func bootstrapCameraSession() async {
         errorMessage = nil
         hasBootstrappedSession = true

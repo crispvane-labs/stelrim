@@ -55,13 +55,12 @@ public enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
 }
 
 public enum MenuBarCoordinator {
-    /// Standard top-level menus on the same row as `Help`, sorted alphabetically.
+    /// Standard top-level menus on the same row as `Help`, sorted alphabetically (empty `View` menu removed).
     public static let expectedAlphabeticalRowTitles: [String] = [
         "Edit",
         "File",
         "Help",
         "Settings",
-        "View",
         "Window"
     ]
 
@@ -71,12 +70,14 @@ public enum MenuBarCoordinator {
         .map(\.title)
         .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
 
-    /// Sorts all top-level menu bar items after index 0 (the application menu) alphabetically.
+    /// Removes the unused empty `View` menu and sorts all top-level menu bar items after index 0 (the application menu) alphabetically.
     @MainActor
     public static func sortTopLevelMenusAlphabetically(in mainMenu: NSMenu) {
         guard mainMenu.items.count > 1 else { return }
         let appMenuItem = mainMenu.items[0]
-        let remainingItems = Array(mainMenu.items.dropFirst())
+        let remainingItems = Array(mainMenu.items.dropFirst()).filter {
+            $0.title.localizedCaseInsensitiveCompare("View") != .orderedSame
+        }
         let sortedRemaining = remainingItems.sorted { lhs, rhs in
             lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
         }
