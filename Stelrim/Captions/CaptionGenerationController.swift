@@ -8,7 +8,7 @@ public final class CaptionGenerationController: ObservableObject {
     public static let languageStorageKey = "stelrim.captions.language.v1"
     public static let colorSchemeStorageKey = "stelrim.captions.colorScheme.v1"
     public static let fontStyleStorageKey = "stelrim.captions.fontStyle.v1"
-    public static let fontSizeStorageKey = "stelrim.captions.fontSize.v1"
+    public static let fontSizePointsStorageKey = "stelrim.captions.fontSizePoints.v1"
     public static let positionXStorageKey = "stelrim.captions.posX.v1"
     public static let positionYStorageKey = "stelrim.captions.posY.v1"
     public static let customCaptionTextStorageKey = "stelrim.captions.customText.v1"
@@ -25,8 +25,21 @@ public final class CaptionGenerationController: ObservableObject {
     @Published public var selectedFontStyle: CaptionFontStyle {
         didSet { userDefaults.set(selectedFontStyle.rawValue, forKey: Self.fontStyleStorageKey) }
     }
-    @Published public var selectedFontSize: CaptionFontSize {
-        didSet { userDefaults.set(selectedFontSize.rawValue, forKey: Self.fontSizeStorageKey) }
+    @Published public var captionFontSizeText: String {
+        didSet {
+            let sanitized = CaptionFontSizeSpec.sanitizeNumericInput(captionFontSizeText)
+            if sanitized != captionFontSizeText {
+                captionFontSizeText = sanitized
+                return
+            }
+            if !sanitized.isEmpty {
+                userDefaults.set(sanitized, forKey: Self.fontSizePointsStorageKey)
+            }
+        }
+    }
+
+    public var resolvedFontSizePoints: Double {
+        CaptionFontSizeSpec.resolvedPointSize(from: captionFontSizeText)
     }
     @Published public var captionPosition: CaptionNormalizedPosition {
         didSet {
@@ -82,11 +95,11 @@ public final class CaptionGenerationController: ObservableObject {
             self.selectedFontStyle = .systemSans
         }
 
-        if let rawFontSize = userDefaults.string(forKey: Self.fontSizeStorageKey),
-           let storedSize = CaptionFontSize(rawValue: rawFontSize) {
-            self.selectedFontSize = storedSize
+        if let storedFontSize = userDefaults.string(forKey: Self.fontSizePointsStorageKey),
+           !CaptionFontSizeSpec.sanitizeNumericInput(storedFontSize).isEmpty {
+            self.captionFontSizeText = CaptionFontSizeSpec.sanitizeNumericInput(storedFontSize)
         } else {
-            self.selectedFontSize = .medium
+            self.captionFontSizeText = String(Int(CaptionFontSizeSpec.defaultPointSize))
         }
 
         if userDefaults.object(forKey: Self.positionXStorageKey) != nil,
@@ -207,7 +220,7 @@ public final class CaptionGenerationController: ObservableObject {
                 colorScheme: selectedColorScheme,
                 normalizedPosition: captionPosition,
                 fontStyle: selectedFontStyle,
-                fontSize: selectedFontSize
+                fontSizePoints: resolvedFontSizePoints
             )
             statusMessage = "Saved captioned Short: \(destinationURL.lastPathComponent)"
         } catch {

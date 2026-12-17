@@ -47,6 +47,7 @@ final class StelrimShellTests: XCTestCase {
                 "Legal & Licenses",
                 "Privacy & Security",
                 "Report a Concern",
+                "Shortcut Keys",
                 "Third Party Notices & Consent"
             ]
         )

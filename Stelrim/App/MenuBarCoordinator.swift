@@ -6,6 +6,7 @@ public enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
     case legalAndLicenses = "Legal & Licenses"
     case privacyAndSecurity = "Privacy & Security"
     case reportAConcern = "Report a Concern"
+    case shortcutKeys = "Shortcut Keys"
     case thirdPartyNoticesAndConsent = "Third Party Notices & Consent"
 
     public var id: String { rawValue }
@@ -43,6 +44,8 @@ public enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
             • For security vulnerabilities, follow the coordinated disclosure instructions in SECURITY.md (24-hour critical acknowledgement / 72-hour standard response aligned with EU CRA Article 14).
             • Never include API keys or personal data in bug reports.
             """
+        case .shortcutKeys:
+            return "All Stelrim shortcut keys are listed alphabetically below. On first install, no shortcut keys are assigned until you configure them in Settings → Shortcut Keys…"
         case .thirdPartyNoticesAndConsent:
             return """
             Third-Party AI Data-Sharing Consent (Guideline 5.1.2(i)):

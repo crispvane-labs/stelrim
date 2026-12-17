@@ -101,31 +101,29 @@ public enum CaptionFontStyle: String, CaseIterable, Identifiable, Codable, Senda
     }
 }
 
-/// Proportional font size presets for live caption preview and burned-in MP4 exports.
-public enum CaptionFontSize: String, CaseIterable, Identifiable, Codable, Sendable {
-    case small = "small"
-    case medium = "medium"
-    case large = "large"
-    case extraLarge = "xlarge"
+/// Numeric font size bounds and proportional scaling for live preview and burned-in MP4 exports.
+public enum CaptionFontSizeSpec {
+    public static let defaultPointSize: Double = 18
+    public static let minPointSize: Double = 8
+    public static let maxPointSize: Double = 120
 
-    public var id: String { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .small: return "Small"
-        case .medium: return "Medium"
-        case .large: return "Large"
-        case .extraLarge: return "XL"
-        }
+    public static func sanitizeNumericInput(_ raw: String) -> String {
+        let digitsOnly = raw.filter(\.isNumber)
+        return String(digitsOnly.prefix(3))
     }
 
-    public var scaleMultiplier: CGFloat {
-        switch self {
-        case .small: return 0.78
-        case .medium: return 1.0
-        case .large: return 1.24
-        case .extraLarge: return 1.48
+    public static func resolvedPointSize(from text: String) -> Double {
+        guard let parsed = Double(text.trimmingCharacters(in: .whitespacesAndNewlines)),
+              parsed.isFinite,
+              parsed > 0 else {
+            return defaultPointSize
         }
+        return min(maxPointSize, max(minPointSize, parsed))
+    }
+
+    public static func scaleMultiplier(for pointSize: Double) -> CGFloat {
+        let clamped = min(maxPointSize, max(minPointSize, pointSize.isFinite ? pointSize : defaultPointSize))
+        return CGFloat(clamped / defaultPointSize)
     }
 }
 

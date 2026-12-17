@@ -5,6 +5,7 @@ struct ContentView: View {
     @ObservedObject var themeManager: AppThemeManager
     @ObservedObject var aiKeyManager: AIKeyChainManager
     @ObservedObject var captureController: VerticalCaptureController
+    @ObservedObject var shortcutManager: ShortcutKeyManager
     @Binding var selectedHelpTopic: HelpTopic?
     @Binding var isShowingAIKeysSheet: Bool
 
@@ -100,7 +101,7 @@ struct ContentView: View {
                                 Text(previewText)
                                     .font(
                                         .system(
-                                            size: max(10, geo.size.width * 0.044 * captionController.selectedFontSize.scaleMultiplier),
+                                            size: max(8, geo.size.width * 0.044 * CaptionFontSizeSpec.scaleMultiplier(for: captionController.resolvedFontSizePoints)),
                                             weight: .bold,
                                             design: captionController.selectedFontStyle.swiftUIDesign
                                         )
@@ -544,13 +545,20 @@ struct ContentView: View {
                         .pickerStyle(.segmented)
                         .disabled(captionController.isBurning)
 
-                        Picker("Caption Font Size", selection: $captionController.selectedFontSize) {
-                            ForEach(CaptionFontSize.allCases) { size in
-                                Text(size.displayName).tag(size)
-                            }
+                        HStack(spacing: 8) {
+                            Text("Caption Font Size")
+                                .font(.callout)
+                            Spacer()
+                            TextField("18", text: $captionController.captionFontSizeText)
+                                .textFieldStyle(.roundedBorder)
+                                .multilineTextAlignment(.trailing)
+                                .frame(width: 72)
+                                .disabled(captionController.isBurning)
+                                .accessibilityLabel("Caption Font Size")
+                            Text("pt")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                        .pickerStyle(.segmented)
-                        .disabled(captionController.isBurning)
 
                         TextField("Enter Captions...", text: $captionController.customCaptionText, axis: .vertical)
                             .textFieldStyle(.roundedBorder)
@@ -644,6 +652,7 @@ struct ContentView: View {
         .padding(24)
         .frame(minWidth: 760, minHeight: 620)
         .task {
+            registerWorkspaceShortcuts()
             await captureController.bootstrapCameraSession()
         }
         .onChange(of: captureController.settings.frameRate) { _, _ in
@@ -658,6 +667,54 @@ struct ContentView: View {
         .sheet(isPresented: $isShowingNetworkCamerasSheet) {
             NetworkCamerasView(store: networkCameraStore)
                 .preferredColorScheme(themeManager.preference.colorScheme)
+        }
+    }
+
+    private func registerWorkspaceShortcuts() {
+        shortcutManager.registerHandler(for: .startRecording) {
+            if !captureController.isRecording {
+                captureController.startRecording()
+            }
+        }
+        shortcutManager.registerHandler(for: .pauseResumeRecording) {
+            if captureController.isRecording {
+                captureController.togglePauseRecording()
+            }
+        }
+        shortcutManager.registerHandler(for: .stopRecording) {
+            if captureController.isRecording {
+                Task {
+                    await captureController.stopRecordingAndSave()
+                }
+            }
+        }
+        shortcutManager.registerHandler(for: .toggleCaptions) {
+            captionController.captionsEnabled.toggle()
+        }
+        shortcutManager.registerHandler(for: .toggleMuteMicrophone) {
+            if !captureController.isRecording {
+                captureController.audioSettings.isMuted.toggle()
+            }
+        }
+        shortcutManager.registerHandler(for: .toggleSafeZoneGuide) {
+            captureController.showSafeZoneGuides.toggle()
+        }
+        shortcutManager.registerHandler(for: .chooseSaveFolder) {
+            if !captureController.isRecording {
+                captureController.saveDestinationManager.chooseSaveFolder()
+            }
+        }
+        shortcutManager.registerHandler(for: .manageNetworkCameras) {
+            if !captureController.isRecording {
+                isShowingNetworkCamerasSheet = true
+            }
+        }
+        shortcutManager.registerHandler(for: .refreshDevices) {
+            if !captureController.isRecording {
+                captureController.discoveryService.refreshCameras()
+                captureController.microphoneDiscoveryService.refreshMicrophones()
+                captureController.refreshMicMode()
+            }
         }
     }
 }

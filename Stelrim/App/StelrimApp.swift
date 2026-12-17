@@ -7,9 +7,11 @@ struct StelrimApp: App {
     @StateObject private var themeManager = AppThemeManager()
     @StateObject private var aiKeyManager = AIKeyChainManager()
     @StateObject private var captureController = VerticalCaptureController()
+    @StateObject private var shortcutManager = ShortcutKeyManager()
     @State private var selectedHelpTopic: HelpTopic?
     @State private var isShowingAIKeysSheet = false
     @State private var isShowingPreferredSourcesSheet = false
+    @State private var isShowingShortcutKeysSheet = false
     @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
@@ -18,6 +20,7 @@ struct StelrimApp: App {
                 themeManager: themeManager,
                 aiKeyManager: aiKeyManager,
                 captureController: captureController,
+                shortcutManager: shortcutManager,
                 selectedHelpTopic: $selectedHelpTopic,
                 isShowingAIKeysSheet: $isShowingAIKeysSheet
             )
@@ -30,9 +33,10 @@ struct StelrimApp: App {
                 if let mainMenu = NSApp.mainMenu {
                     MenuBarCoordinator.sortTopLevelMenusAlphabetically(in: mainMenu)
                 }
+                registerAppLevelShortcuts()
             }
             .sheet(item: $selectedHelpTopic) { topic in
-                HelpDocumentSheet(topic: topic)
+                HelpDocumentSheet(topic: topic, shortcutManager: shortcutManager)
                     .preferredColorScheme(themeManager.preference.colorScheme)
             }
             .sheet(isPresented: $isShowingAIKeysSheet) {
@@ -43,23 +47,28 @@ struct StelrimApp: App {
                 PreferredSourcesSettingsView(captureController: captureController)
                     .preferredColorScheme(themeManager.preference.colorScheme)
             }
+            .sheet(isPresented: $isShowingShortcutKeysSheet) {
+                ShortcutKeysSettingsView(shortcutManager: shortcutManager)
+                    .preferredColorScheme(themeManager.preference.colorScheme)
+            }
         }
         .commands {
             CommandMenu("Settings") {
                 Button("Manage AI API Keys & Consent…") {
                     isShowingAIKeysSheet = true
                 }
-                .keyboardShortcut("k", modifiers: [.command, .shift])
 
                 Button("Preferred Camera & Microphone…") {
                     isShowingPreferredSourcesSheet = true
                 }
-                .keyboardShortcut("p", modifiers: [.command, .shift])
+
+                Button("Shortcut Keys…") {
+                    isShowingShortcutKeysSheet = true
+                }
 
                 Button("Switch App Light/Dark modes") {
                     themeManager.toggleLightDarkMode()
                 }
-                .keyboardShortcut("d", modifiers: [.command, .shift])
             }
 
             CommandGroup(replacing: .help) {
@@ -76,8 +85,25 @@ struct StelrimApp: App {
                 Button("Show Main Window") {
                     openWindow(id: "main")
                 }
-                .keyboardShortcut("0", modifiers: [.command])
             }
+        }
+    }
+
+    private func registerAppLevelShortcuts() {
+        shortcutManager.registerHandler(for: .manageAIKeys) {
+            isShowingAIKeysSheet = true
+        }
+        shortcutManager.registerHandler(for: .managePreferredSources) {
+            isShowingPreferredSourcesSheet = true
+        }
+        shortcutManager.registerHandler(for: .manageShortcutKeys) {
+            isShowingShortcutKeysSheet = true
+        }
+        shortcutManager.registerHandler(for: .switchAppTheme) {
+            themeManager.toggleLightDarkMode()
+        }
+        shortcutManager.registerHandler(for: .showMainWindow) {
+            openWindow(id: "main")
         }
     }
 }

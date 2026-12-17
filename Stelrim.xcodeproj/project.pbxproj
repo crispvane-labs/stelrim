@@ -37,6 +37,8 @@
 		A10000320000000000000001 /* SaveDestinationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000340000000000000001 /* SaveDestinationManager.swift */; };
 		A10000330000000000000001 /* PreferredSourcePreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000350000000000000001 /* PreferredSourcePreferences.swift */; };
 		A10000340000000000000001 /* PreferredSourcesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000360000000000000001 /* PreferredSourcesSettingsView.swift */; };
+		A10000350000000000000001 /* ShortcutKeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000370000000000000001 /* ShortcutKeyManager.swift */; };
+		A10000360000000000000001 /* ShortcutKeysSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000380000000000000001 /* ShortcutKeysSettingsView.swift */; };
 		A20000010000000000000001 /* StelrimShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* StelrimShellTests.swift */; };
 		A20000020000000000000001 /* CaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000020000000000000001 /* CaptureSettingsTests.swift */; };
 		A20000030000000000000001 /* AudioCaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000030000000000000001 /* AudioCaptureSettingsTests.swift */; };
@@ -45,6 +47,7 @@
 		A20000060000000000000001 /* CaptionBurnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000060000000000000001 /* CaptionBurnerTests.swift */; };
 		A20000080000000000000001 /* NetworkCameraTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000080000000000000001 /* NetworkCameraTests.swift */; };
 		A20000090000000000000001 /* PreferredSourcePreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000090000000000000001 /* PreferredSourcePreferencesTests.swift */; };
+		A20000100000000000000001 /* ShortcutKeyManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000100000000000000001 /* ShortcutKeyManagerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -90,6 +93,8 @@
 		B10000340000000000000001 /* SaveDestinationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveDestinationManager.swift; sourceTree = "<group>"; };
 		B10000350000000000000001 /* PreferredSourcePreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredSourcePreferences.swift; sourceTree = "<group>"; };
 		B10000360000000000000001 /* PreferredSourcesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredSourcesSettingsView.swift; sourceTree = "<group>"; };
+		B10000370000000000000001 /* ShortcutKeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutKeyManager.swift; sourceTree = "<group>"; };
+		B10000380000000000000001 /* ShortcutKeysSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutKeysSettingsView.swift; sourceTree = "<group>"; };
 		B20000010000000000000001 /* StelrimShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StelrimShellTests.swift; sourceTree = "<group>"; };
 		B20000020000000000000001 /* CaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSettingsTests.swift; sourceTree = "<group>"; };
 		B20000030000000000000001 /* AudioCaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureSettingsTests.swift; sourceTree = "<group>"; };
@@ -98,6 +103,7 @@
 		B20000060000000000000001 /* CaptionBurnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionBurnerTests.swift; sourceTree = "<group>"; };
 		B20000080000000000000001 /* NetworkCameraTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCameraTests.swift; sourceTree = "<group>"; };
 		B20000090000000000000001 /* PreferredSourcePreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredSourcePreferencesTests.swift; sourceTree = "<group>"; };
+		B20000100000000000000001 /* ShortcutKeyManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutKeyManagerTests.swift; sourceTree = "<group>"; };
 		P10000010000000000000001 /* Stelrim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stelrim.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		P20000010000000000000001 /* StelrimTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StelrimTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -207,6 +213,7 @@
 				B10000020000000000000001 /* StelrimAppDelegate.swift */,
 				B10000030000000000000001 /* AppThemeManager.swift */,
 				B10000040000000000000001 /* MenuBarCoordinator.swift */,
+				B10000370000000000000001 /* ShortcutKeyManager.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -220,6 +227,7 @@
 				B10000200000000000000001 /* AIKeysManagementView.swift */,
 				B10000330000000000000001 /* NetworkCamerasView.swift */,
 				B10000360000000000000001 /* PreferredSourcesSettingsView.swift */,
+				B10000380000000000000001 /* ShortcutKeysSettingsView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -235,6 +243,7 @@
 				B20000060000000000000001 /* CaptionBurnerTests.swift */,
 				B20000080000000000000001 /* NetworkCameraTests.swift */,
 				B20000090000000000000001 /* PreferredSourcePreferencesTests.swift */,
+				B20000100000000000000001 /* ShortcutKeyManagerTests.swift */,
 			);
 			path = StelrimTests;
 			sourceTree = "<group>";
@@ -368,6 +377,8 @@
 				A10000320000000000000001 /* SaveDestinationManager.swift in Sources */,
 				A10000330000000000000001 /* PreferredSourcePreferences.swift in Sources */,
 				A10000340000000000000001 /* PreferredSourcesSettingsView.swift in Sources */,
+				A10000350000000000000001 /* ShortcutKeyManager.swift in Sources */,
+				A10000360000000000000001 /* ShortcutKeysSettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -383,6 +394,7 @@
 				A20000060000000000000001 /* CaptionBurnerTests.swift in Sources */,
 				A20000080000000000000001 /* NetworkCameraTests.swift in Sources */,
 				A20000090000000000000001 /* PreferredSourcePreferencesTests.swift in Sources */,
+				A20000100000000000000001 /* ShortcutKeyManagerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

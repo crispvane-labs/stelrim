@@ -71,16 +71,20 @@ final class CaptionBurnerTests: XCTestCase {
         controller.selectedLanguage = .japanese
         controller.selectedColorScheme = .light
         controller.selectedFontStyle = .serif
-        controller.selectedFontSize = .large
+        controller.captionFontSizeText = "28abc"
         controller.captionPosition = CaptionNormalizedPosition(x: 0.35, y: 0.42)
         controller.customCaptionText = "Live Shorts caption"
+
+        XCTAssertEqual(controller.captionFontSizeText, "28")
+        XCTAssertEqual(controller.resolvedFontSizePoints, 28, accuracy: 0.0001)
 
         let reloaded = CaptionGenerationController(userDefaults: defaults)
         XCTAssertFalse(reloaded.captionsEnabled)
         XCTAssertEqual(reloaded.selectedLanguage, .japanese)
         XCTAssertEqual(reloaded.selectedColorScheme, .light)
         XCTAssertEqual(reloaded.selectedFontStyle, .serif)
-        XCTAssertEqual(reloaded.selectedFontSize, .large)
+        XCTAssertEqual(reloaded.captionFontSizeText, "28")
+        XCTAssertEqual(reloaded.resolvedFontSizePoints, 28, accuracy: 0.0001)
         XCTAssertEqual(reloaded.captionPosition.x, 0.35, accuracy: 0.0001)
         XCTAssertEqual(reloaded.captionPosition.y, 0.42, accuracy: 0.0001)
         XCTAssertEqual(reloaded.customCaptionText, "Live Shorts caption")

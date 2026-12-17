@@ -32,7 +32,7 @@ public enum CaptionPillRenderer {
         colorScheme: CaptionColorScheme,
         normalizedPosition: CaptionNormalizedPosition = .default,
         fontStyle: CaptionFontStyle = .systemSans,
-        fontSize: CaptionFontSize = .medium
+        fontSizePoints: Double = CaptionFontSizeSpec.defaultPointSize
     ) -> CIImage? {
         let cleanText = CaptionSanitizer.sanitizeText(text)
         guard !cleanText.isEmpty, canvasSize.width > 0, canvasSize.height > 0 else { return nil }
@@ -42,7 +42,7 @@ public enum CaptionPillRenderer {
         paragraphStyle.alignment = .center
         paragraphStyle.lineBreakMode = .byWordWrapping
 
-        let scaledPointSize = max(14, (layout.fontSize * fontSize.scaleMultiplier).rounded())
+        let scaledPointSize = max(12, (layout.fontSize * CaptionFontSizeSpec.scaleMultiplier(for: fontSizePoints)).rounded())
         let font = fontStyle.makeNSFont(size: scaledPointSize)
         let textColor = NSColor(cgColor: colorScheme.textCGColor) ?? (colorScheme == .light ? .black : .white)
 
@@ -130,7 +130,7 @@ public enum CaptionVideoBurner {
         colorScheme: CaptionColorScheme,
         normalizedPosition: CaptionNormalizedPosition = .default,
         fontStyle: CaptionFontStyle = .systemSans,
-        fontSize: CaptionFontSize = .medium
+        fontSizePoints: Double = CaptionFontSizeSpec.defaultPointSize
     ) async throws -> URL {
         let sanitizedSegments = CaptionSanitizer.sanitizeSegments(segments)
         guard !sanitizedSegments.isEmpty else {
@@ -157,7 +157,7 @@ public enum CaptionVideoBurner {
                 colorScheme: colorScheme,
                 normalizedPosition: normalizedPosition,
                 fontStyle: fontStyle,
-                fontSize: fontSize
+                fontSizePoints: fontSizePoints
             ) {
                 renderedCache[segment.id] = overlay
             }
