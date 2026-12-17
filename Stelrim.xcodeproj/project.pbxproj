@@ -19,8 +19,11 @@
 		A10000100000000000000001 /* CameraDiscoveryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000120000000000000001 /* CameraDiscoveryService.swift */; };
 		A10000110000000000000001 /* VerticalCaptureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000130000000000000001 /* VerticalCaptureController.swift */; };
 		A10000120000000000000001 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000001 /* CameraPreviewView.swift */; };
+		A10000130000000000000001 /* AudioCaptureSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000001 /* AudioCaptureSettings.swift */; };
+		A10000140000000000000001 /* MicrophoneDiscoveryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000160000000000000001 /* MicrophoneDiscoveryService.swift */; };
 		A20000010000000000000001 /* StelrimShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* StelrimShellTests.swift */; };
 		A20000020000000000000001 /* CaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000020000000000000001 /* CaptureSettingsTests.swift */; };
+		A20000030000000000000001 /* AudioCaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000030000000000000001 /* AudioCaptureSettingsTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -48,8 +51,11 @@
 		B10000120000000000000001 /* CameraDiscoveryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraDiscoveryService.swift; sourceTree = "<group>"; };
 		B10000130000000000000001 /* VerticalCaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerticalCaptureController.swift; sourceTree = "<group>"; };
 		B10000140000000000000001 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
+		B10000150000000000000001 /* AudioCaptureSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureSettings.swift; sourceTree = "<group>"; };
+		B10000160000000000000001 /* MicrophoneDiscoveryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneDiscoveryService.swift; sourceTree = "<group>"; };
 		B20000010000000000000001 /* StelrimShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StelrimShellTests.swift; sourceTree = "<group>"; };
 		B20000020000000000000001 /* CaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSettingsTests.swift; sourceTree = "<group>"; };
+		B20000030000000000000001 /* AudioCaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureSettingsTests.swift; sourceTree = "<group>"; };
 		P10000010000000000000001 /* Stelrim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stelrim.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		P20000010000000000000001 /* StelrimTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StelrimTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -85,6 +91,7 @@
 			isa = PBXGroup;
 			children = (
 				G10000020000000000000001 /* App */,
+				G10000050000000000000001 /* Audio */,
 				G10000040000000000000001 /* Capture */,
 				G10000030000000000000001 /* Views */,
 				B10000100000000000000001 /* Assets.xcassets */,
@@ -93,6 +100,15 @@
 				B10000070000000000000001 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Stelrim;
+			sourceTree = "<group>";
+		};
+		G10000050000000000000001 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				B10000150000000000000001 /* AudioCaptureSettings.swift */,
+				B10000160000000000000001 /* MicrophoneDiscoveryService.swift */,
+			);
+			path = Audio;
 			sourceTree = "<group>";
 		};
 		G10000040000000000000001 /* Capture */ = {
@@ -131,6 +147,7 @@
 			children = (
 				B20000010000000000000001 /* StelrimShellTests.swift */,
 				B20000020000000000000001 /* CaptureSettingsTests.swift */,
+				B20000030000000000000001 /* AudioCaptureSettingsTests.swift */,
 			);
 			path = StelrimTests;
 			sourceTree = "<group>";
@@ -246,6 +263,8 @@
 				A10000100000000000000001 /* CameraDiscoveryService.swift in Sources */,
 				A10000110000000000000001 /* VerticalCaptureController.swift in Sources */,
 				A10000120000000000000001 /* CameraPreviewView.swift in Sources */,
+				A10000130000000000000001 /* AudioCaptureSettings.swift in Sources */,
+				A10000140000000000000001 /* MicrophoneDiscoveryService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -255,6 +274,7 @@
 			files = (
 				A20000010000000000000001 /* StelrimShellTests.swift in Sources */,
 				A20000020000000000000001 /* CaptureSettingsTests.swift in Sources */,
+				A20000030000000000000001 /* AudioCaptureSettingsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

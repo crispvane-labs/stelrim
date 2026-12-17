@@ -143,6 +143,75 @@ struct ContentView: View {
                         }
                     }
 
+                    // Microphone Source & Live VU Meter
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("Microphone Source")
+                                .font(.headline)
+                            Spacer()
+                            Button {
+                                captureController.microphoneDiscoveryService.refreshMicrophones()
+                            } label: {
+                                Image(systemName: "arrow.clockwise")
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(captureController.isRecording)
+                            .accessibilityLabel("Refresh microphone list")
+                        }
+
+                        if captureController.microphoneDiscoveryService.authorizationState == .denied ||
+                           captureController.microphoneDiscoveryService.authorizationState == .restricted {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("Microphone permission denied. Recording will be video-only until enabled.")
+                                    .font(.caption)
+                                    .foregroundStyle(.orange)
+                                Button("Open Microphone Privacy Settings") {
+                                    captureController.microphoneDiscoveryService.openSystemMicrophonePrivacySettings()
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                            }
+                        } else if captureController.microphoneDiscoveryService.microphones.isEmpty {
+                            Text("No microphones detected")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Picker("Microphone Source", selection: Binding(
+                                get: { captureController.selectedMicrophoneID ?? captureController.microphoneDiscoveryService.microphones.first?.id ?? "" },
+                                set: { captureController.selectMicrophone($0) }
+                            )) {
+                                ForEach(captureController.microphoneDiscoveryService.microphones) { mic in
+                                    Text(mic.localizedName).tag(mic.id)
+                                }
+                            }
+                            .labelsHidden()
+                            .disabled(captureController.isRecording)
+
+                            // Live VU Meter
+                            HStack(spacing: 8) {
+                                Image(systemName: captureController.audioSettings.isMuted ? "mic.slash.fill" : "mic.fill")
+                                    .foregroundStyle(captureController.audioSettings.isMuted ? Color.secondary : Color.green)
+                                ProgressView(value: captureController.liveAudioLevel, total: 1.0)
+                                    .tint(captureController.liveAudioLevel > 0.85 ? .red : .green)
+                                    .accessibilityLabel("Live microphone input level")
+                            }
+
+                            Picker("Audio Channels (48 kHz AAC)", selection: $captureController.audioSettings.channelMode) {
+                                ForEach(AudioChannelMode.allCases) { mode in
+                                    Text(mode.displayLabel).tag(mode)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .disabled(captureController.isRecording || captureController.audioSettings.isMuted)
+
+                            Toggle("Mute Microphone (Record Video Only)", isOn: $captureController.audioSettings.isMuted)
+                                .font(.callout)
+                                .disabled(captureController.isRecording)
+                        }
+                    }
+
+                    Divider()
+
                     // Resolution, Frame Rate & Codec
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Output Format (9:16 MP4)")

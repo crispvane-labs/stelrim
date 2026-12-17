@@ -4,19 +4,28 @@ import CoreImage
 import Foundation
 import UniformTypeIdentifiers
 
-/// Thread-safe video writer executing strictly on the dedicated capture serial queue.
+/// Thread-safe video + 48 kHz AAC audio writer executing strictly on a dedicated serial queue.
 private final class VerticalMP4WriterEngine: @unchecked Sendable {
+    private let writerQueue = DispatchQueue(label: "com.crispvanelabs.stelrim.writerQueue", qos: .userInitiated)
     private let assetWriter: AVAssetWriter
     private let videoInput: AVAssetWriterInput
+    private let audioInput: AVAssetWriterInput?
     private let pixelBufferAdaptor: AVAssetWriterInputPixelBufferAdaptor
     private let ciContext: CIContext
     private let targetSize: CGSize
     private var hasStartedSession = false
+    private var sessionStartTime: CMTime = .invalid
+    private var isFinishing = false
     let tempOutputURL: URL
 
-    init(outputURL: URL, settings: VideoRecordingSettings) throws {
+    init(
+        outputURL: URL,
+        videoSettings: VideoRecordingSettings,
+        audioSettings: AudioCaptureSettings?,
+        includeAudio: Bool
+    ) throws {
         self.tempOutputURL = outputURL
-        self.targetSize = settings.resolution.dimensions
+        self.targetSize = videoSettings.resolution.dimensions
         self.ciContext = CIContext(options: [.useSoftwareRenderer: false])
 
         if FileManager.default.fileExists(atPath: outputURL.path) {
@@ -27,81 +36,122 @@ private final class VerticalMP4WriterEngine: @unchecked Sendable {
         // Enable Fast Start (moov atom moved to front for instant YouTube Shorts mobile playback).
         writer.shouldOptimizeForNetworkUse = true
 
-        let input = AVAssetWriterInput(
+        let vInput = AVAssetWriterInput(
             mediaType: .video,
-            outputSettings: settings.makeAVVideoOutputSettings()
+            outputSettings: videoSettings.makeAVVideoOutputSettings()
         )
-        input.expectsMediaDataInRealTime = true
+        vInput.expectsMediaDataInRealTime = true
 
         let sourcePixelBufferAttributes: [String: Any] = [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-            kCVPixelBufferWidthKey as String: settings.resolution.width,
-            kCVPixelBufferHeightKey as String: settings.resolution.height,
+            kCVPixelBufferWidthKey as String: videoSettings.resolution.width,
+            kCVPixelBufferHeightKey as String: videoSettings.resolution.height,
             kCVPixelBufferMetalCompatibilityKey as String: true
         ]
 
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(
-            assetWriterInput: input,
+            assetWriterInput: vInput,
             sourcePixelBufferAttributes: sourcePixelBufferAttributes
         )
 
-        guard writer.canAdd(input) else {
+        guard writer.canAdd(vInput) else {
             throw NSError(
                 domain: "com.crispvanelabs.stelrim.capture",
                 code: 1001,
                 userInfo: [NSLocalizedDescriptionKey: "Unable to attach video input to MP4 writer."]
             )
         }
-        writer.add(input)
+        writer.add(vInput)
+
+        var aInput: AVAssetWriterInput?
+        if includeAudio, let audioSettings {
+            let candidateAudio = AVAssetWriterInput(
+                mediaType: .audio,
+                outputSettings: audioSettings.makeAVAudioOutputSettings()
+            )
+            candidateAudio.expectsMediaDataInRealTime = true
+            if writer.canAdd(candidateAudio) {
+                writer.add(candidateAudio)
+                aInput = candidateAudio
+            }
+        }
 
         self.assetWriter = writer
-        self.videoInput = input
+        self.videoInput = vInput
+        self.audioInput = aInput
         self.pixelBufferAdaptor = adaptor
     }
 
-    func append(sampleBuffer: CMSampleBuffer) {
-        guard let sourcePixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        let presentationTime = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
+    func appendVideo(sampleBuffer: CMSampleBuffer) {
+        writerQueue.sync {
+            guard !isFinishing else { return }
+            guard let sourcePixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+            let presentationTime = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
 
-        if !hasStartedSession {
-            guard assetWriter.startWriting() else { return }
-            assetWriter.startSession(atSourceTime: presentationTime)
-            hasStartedSession = true
+            if !hasStartedSession {
+                guard assetWriter.startWriting() else { return }
+                assetWriter.startSession(atSourceTime: presentationTime)
+                sessionStartTime = presentationTime
+                hasStartedSession = true
+            }
+
+            guard videoInput.isReadyForMoreMediaData,
+                  let pool = pixelBufferAdaptor.pixelBufferPool else {
+                return
+            }
+
+            var outputBuffer: CVPixelBuffer?
+            let status = CVPixelBufferPoolCreatePixelBuffer(kCFAllocatorDefault, pool, &outputBuffer)
+            guard status == kCVReturnSuccess, let destinationBuffer = outputBuffer else { return }
+
+            let sourceImage = CIImage(cvPixelBuffer: sourcePixelBuffer)
+            let cropRect = VerticalCropCalculator.centerCropRect(for: sourceImage.extent.size)
+            guard cropRect.width > 0, cropRect.height > 0 else { return }
+
+            let cropped = sourceImage
+                .cropped(to: cropRect)
+                .transformed(by: CGAffineTransform(translationX: -cropRect.origin.x, y: -cropRect.origin.y))
+
+            let scaleX = targetSize.width / cropRect.width
+            let scaleY = targetSize.height / cropRect.height
+            let scaled = cropped.transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
+
+            ciContext.render(
+                scaled,
+                to: destinationBuffer,
+                bounds: CGRect(origin: .zero, size: targetSize),
+                colorSpace: CGColorSpaceCreateDeviceRGB()
+            )
+
+            _ = pixelBufferAdaptor.append(destinationBuffer, withPresentationTime: presentationTime)
         }
+    }
 
-        guard videoInput.isReadyForMoreMediaData,
-              let pool = pixelBufferAdaptor.pixelBufferPool else {
-            return
+    func appendAudio(sampleBuffer: CMSampleBuffer) {
+        writerQueue.sync {
+            guard !isFinishing,
+                  hasStartedSession,
+                  let audioInput,
+                  audioInput.isReadyForMoreMediaData else {
+                return
+            }
+
+            let pts = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
+            guard pts.isValid, sessionStartTime.isValid, CMTimeCompare(pts, sessionStartTime) >= 0 else {
+                return
+            }
+
+            _ = audioInput.append(sampleBuffer)
         }
-
-        var outputBuffer: CVPixelBuffer?
-        let status = CVPixelBufferPoolCreatePixelBuffer(kCFAllocatorDefault, pool, &outputBuffer)
-        guard status == kCVReturnSuccess, let destinationBuffer = outputBuffer else { return }
-
-        let sourceImage = CIImage(cvPixelBuffer: sourcePixelBuffer)
-        let cropRect = VerticalCropCalculator.centerCropRect(for: sourceImage.extent.size)
-        guard cropRect.width > 0, cropRect.height > 0 else { return }
-
-        let cropped = sourceImage
-            .cropped(to: cropRect)
-            .transformed(by: CGAffineTransform(translationX: -cropRect.origin.x, y: -cropRect.origin.y))
-
-        let scaleX = targetSize.width / cropRect.width
-        let scaleY = targetSize.height / cropRect.height
-        let scaled = cropped.transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
-
-        ciContext.render(
-            scaled,
-            to: destinationBuffer,
-            bounds: CGRect(origin: .zero, size: targetSize),
-            colorSpace: CGColorSpaceCreateDeviceRGB()
-        )
-
-        _ = pixelBufferAdaptor.append(destinationBuffer, withPresentationTime: presentationTime)
     }
 
     func finish() async -> Result<URL, Error> {
-        guard hasStartedSession else {
+        let started: Bool = writerQueue.sync {
+            isFinishing = true
+            return hasStartedSession
+        }
+
+        guard started else {
             assetWriter.cancelWriting()
             return .failure(NSError(
                 domain: "com.crispvanelabs.stelrim.capture",
@@ -111,6 +161,8 @@ private final class VerticalMP4WriterEngine: @unchecked Sendable {
         }
 
         videoInput.markAsFinished()
+        audioInput?.markAsFinished()
+
         return await withCheckedContinuation { continuation in
             assetWriter.finishWriting { [weak self] in
                 guard let self else { return }
@@ -129,15 +181,35 @@ private final class VerticalMP4WriterEngine: @unchecked Sendable {
     }
 }
 
-private final class CaptureSampleBufferDelegate: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
+private final class CaptureSampleBufferDelegate: NSObject,
+    AVCaptureVideoDataOutputSampleBufferDelegate,
+    AVCaptureAudioDataOutputSampleBufferDelegate,
+    @unchecked Sendable
+{
     var activeWriter: VerticalMP4WriterEngine?
+    var isAudioMuted: Bool = false
+    var onAudioLevelUpdate: (@Sendable (Double) -> Void)?
+    private var lastMeterUpdate: CFAbsoluteTime = 0
 
     func captureOutput(
         _ output: AVCaptureOutput,
         didOutput sampleBuffer: CMSampleBuffer,
         from connection: AVCaptureConnection
     ) {
-        activeWriter?.append(sampleBuffer: sampleBuffer)
+        if output is AVCaptureVideoDataOutput {
+            activeWriter?.appendVideo(sampleBuffer: sampleBuffer)
+        } else if output is AVCaptureAudioDataOutput {
+            let now = CFAbsoluteTimeGetCurrent()
+            if now - lastMeterUpdate >= 0.06 {
+                lastMeterUpdate = now
+                let level = isAudioMuted ? 0.0 : AudioLevelCalculator.normalizedLevel(from: sampleBuffer)
+                onAudioLevelUpdate?(level)
+            }
+
+            if !isAudioMuted {
+                activeWriter?.appendAudio(sampleBuffer: sampleBuffer)
+            }
+        }
     }
 }
 
@@ -145,48 +217,85 @@ private final class CaptureSampleBufferDelegate: NSObject, AVCaptureVideoDataOut
 public final class VerticalCaptureController: ObservableObject {
     public let session = AVCaptureSession()
     public let discoveryService = CameraDiscoveryService()
+    public let microphoneDiscoveryService = MicrophoneDiscoveryService()
 
     @Published public var selectedCameraID: String?
+    @Published public var selectedMicrophoneID: String?
     @Published public var settings: VideoRecordingSettings = .default
+    @Published public var audioSettings: AudioCaptureSettings = .default {
+        didSet {
+            let muted = audioSettings.isMuted
+            audioQueue.async { [sampleDelegate] in
+                sampleDelegate.isAudioMuted = muted
+            }
+            if muted {
+                liveAudioLevel = 0.0
+            }
+        }
+    }
     @Published public var showSafeZoneGuides: Bool = true
+    @Published public private(set) var liveAudioLevel: Double = 0.0
     @Published public private(set) var isRecording: Bool = false
     @Published public private(set) var elapsedSeconds: TimeInterval = 0
     @Published public private(set) var statusMessage: String = "Select a camera to begin."
     @Published public private(set) var errorMessage: String?
 
     private let captureQueue = DispatchQueue(label: "com.crispvanelabs.stelrim.captureQueue", qos: .userInitiated)
+    private let audioQueue = DispatchQueue(label: "com.crispvanelabs.stelrim.audioQueue", qos: .userInitiated)
     private let videoOutput = AVCaptureVideoDataOutput()
+    private let audioOutput = AVCaptureAudioDataOutput()
     private let sampleDelegate = CaptureSampleBufferDelegate()
     private var activeWriter: VerticalMP4WriterEngine?
     private var recordingTimer: Timer?
     private var recordingStartDate: Date?
 
-    public init() {}
+    public init() {
+        sampleDelegate.onAudioLevelUpdate = { [weak self] level in
+            Task { @MainActor [weak self] in
+                self?.liveAudioLevel = level
+            }
+        }
+    }
 
     public func bootstrapCameraSession() async {
         errorMessage = nil
-        let authorized = await discoveryService.requestAccessIfNeeded()
-        guard authorized else {
+        let cameraAuthorized = await discoveryService.requestAccessIfNeeded()
+        let micAuthorized = await microphoneDiscoveryService.requestAccessIfNeeded()
+
+        if !cameraAuthorized {
             statusMessage = "Camera access is required for live 9:16 preview."
             errorMessage = "Camera permission denied. Enable Stelrim under System Settings > Privacy & Security > Camera."
-            return
-        }
-
-        if selectedCameraID == nil, let first = discoveryService.cameras.first {
-            selectedCameraID = first.id
-        }
-
-        if let cameraID = selectedCameraID {
-            configureSession(for: cameraID)
         } else {
-            statusMessage = "No camera detected. Connect a webcam or iPhone Continuity Camera."
+            if selectedCameraID == nil, let firstCam = discoveryService.cameras.first {
+                selectedCameraID = firstCam.id
+            }
+            if let cameraID = selectedCameraID {
+                configureVideoInput(for: cameraID)
+            } else {
+                statusMessage = "No camera detected. Connect a webcam or iPhone Continuity Camera."
+            }
+        }
+
+        if micAuthorized {
+            if selectedMicrophoneID == nil, let firstMic = microphoneDiscoveryService.microphones.first {
+                selectedMicrophoneID = firstMic.id
+            }
+            if let micID = selectedMicrophoneID {
+                configureAudioInput(for: micID)
+            }
         }
     }
 
     public func selectCamera(_ cameraID: String) {
         guard !isRecording else { return }
         selectedCameraID = cameraID
-        configureSession(for: cameraID)
+        configureVideoInput(for: cameraID)
+    }
+
+    public func selectMicrophone(_ microphoneID: String) {
+        guard !isRecording else { return }
+        selectedMicrophoneID = microphoneID
+        configureAudioInput(for: microphoneID)
     }
 
     public func startRecording() {
@@ -204,8 +313,19 @@ public final class VerticalCaptureController: ObservableObject {
         let tempURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("stelrim-temp-\(UUID().uuidString).mp4")
 
+        let shouldIncludeAudio = (
+            microphoneDiscoveryService.authorizationState == .authorized
+            && selectedMicrophoneID != nil
+            && !audioSettings.isMuted
+        )
+
         do {
-            let writer = try VerticalMP4WriterEngine(outputURL: tempURL, settings: settings)
+            let writer = try VerticalMP4WriterEngine(
+                outputURL: tempURL,
+                videoSettings: settings,
+                audioSettings: shouldIncludeAudio ? audioSettings : nil,
+                includeAudio: shouldIncludeAudio
+            )
             activeWriter = writer
             captureQueue.sync {
                 self.sampleDelegate.activeWriter = writer
@@ -214,7 +334,8 @@ public final class VerticalCaptureController: ObservableObject {
             isRecording = true
             elapsedSeconds = 0
             recordingStartDate = Date()
-            statusMessage = "Recording \(settings.resolution.rawValue) • \(settings.frameRate.displayLabel) • \(settings.codec.rawValue)"
+            let audioLabel = shouldIncludeAudio ? "48 kHz \(audioSettings.channelMode.rawValue) AAC" : "Video Only (Muted)"
+            statusMessage = "Recording \(settings.resolution.rawValue) • \(settings.frameRate.displayLabel) • \(settings.codec.rawValue) • \(audioLabel)"
 
             recordingTimer?.invalidate()
             recordingTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
@@ -261,7 +382,7 @@ public final class VerticalCaptureController: ObservableObject {
         }
     }
 
-    private func configureSession(for cameraID: String) {
+    private func configureVideoInput(for cameraID: String) {
         let targetFPS = settings.frameRate.rawValue
         let session = self.session
         let videoOutput = self.videoOutput
@@ -280,7 +401,10 @@ public final class VerticalCaptureController: ObservableObject {
             session.sessionPreset = .high
 
             for existingInput in session.inputs {
-                session.removeInput(existingInput)
+                if let deviceInput = existingInput as? AVCaptureDeviceInput,
+                   deviceInput.device.hasMediaType(.video) {
+                    session.removeInput(existingInput)
+                }
             }
 
             do {
@@ -289,7 +413,6 @@ public final class VerticalCaptureController: ObservableObject {
                     session.addInput(input)
                 }
 
-                // Attempt to match requested 30/60 fps when supported by hardware.
                 try? device.lockForConfiguration()
                 let desiredDuration = CMTime(value: 1, timescale: CMTimeScale(targetFPS))
                 let supportsRate = device.activeFormat.videoSupportedFrameRateRanges.contains { range in
@@ -326,6 +449,54 @@ public final class VerticalCaptureController: ObservableObject {
                 session.commitConfiguration()
                 Task { @MainActor [weak self] in
                     self?.errorMessage = "Camera setup failed: \(error.localizedDescription)"
+                }
+            }
+        }
+    }
+
+    private func configureAudioInput(for microphoneID: String) {
+        let session = self.session
+        let audioOutput = self.audioOutput
+        let sampleDelegate = self.sampleDelegate
+        let audioQueue = self.audioQueue
+
+        captureQueue.async {
+            guard let device = AVCaptureDevice(uniqueID: microphoneID) else {
+                Task { @MainActor [weak self] in
+                    self?.errorMessage = "Selected microphone is unavailable."
+                }
+                return
+            }
+
+            session.beginConfiguration()
+            for existingInput in session.inputs {
+                if let deviceInput = existingInput as? AVCaptureDeviceInput,
+                   deviceInput.device.hasMediaType(.audio) {
+                    session.removeInput(existingInput)
+                }
+            }
+
+            do {
+                let input = try AVCaptureDeviceInput(device: device)
+                if session.canAddInput(input) {
+                    session.addInput(input)
+                }
+
+                if !session.outputs.contains(audioOutput) {
+                    audioOutput.setSampleBufferDelegate(sampleDelegate, queue: audioQueue)
+                    if session.canAddOutput(audioOutput) {
+                        session.addOutput(audioOutput)
+                    }
+                }
+
+                session.commitConfiguration()
+                if !session.isRunning {
+                    session.startRunning()
+                }
+            } catch {
+                session.commitConfiguration()
+                Task { @MainActor [weak self] in
+                    self?.errorMessage = "Microphone setup failed: \(error.localizedDescription)"
                 }
             }
         }

@@ -16,7 +16,10 @@
    - Select Resolution (`1080p` default, `720p` low-bandwidth, or `4K UHD`), Frame Rate (`30` or `60 fps`), and Codec (`H.264` universal default or `HEVC`).
    - Click **Start Recording**, observe the live Shorts timer (`≤ 60s` / `≤ 3:00`), click **Stop & Save**, and pick a save folder in the macOS Save dialog.
    - Expected: Output `.mp4` has exact `9:16` vertical dimensions (`1080 × 1920`, `720 × 1280`, or `2160 × 3840`), zero black bars, and Fast Start playback.
-3. **Menu Bar, Appearance & Help:**
+3. **Feature 2 — Selectable Microphone Input & 48 kHz Audio Mixing:**
+   - Choose a microphone source (built-in laptop mic, wired/Bluetooth headphones, AirPods Pro 3, or USB/XLR microphone), confirm the live VU audio meter responds to speech, optionally toggle Mute or Stereo/Mono (`48 kHz` AAC-LC), and record a vertical MP4 clip.
+   - Expected: Saved `.mp4` includes crisp `48 kHz` AAC audio in sync with video (zero drift) and mutes cleanly when toggled.
+4. **Menu Bar, Appearance & Help:**
    - Verify top menu bar row alongside `Help` is sorted alphabetically (`Edit`, `File`, `Help`, `Settings`, `View`, `Window`), with `About Stelrim` under `Stelrim`.
    - Toggle `Settings` → `Switch Light/Dark modes` (`⇧⌘D`) and verify both modes render with crisp WCAG 2.2 AA contrast.
 
@@ -25,9 +28,16 @@
 ## Part B — Structured Tester Verification Checklist
 
 ### 1. Clean-Install, Sandbox & Window Reopen Integrity
+- [x] **F1 (`v0.1.0-f1`, `2026-12-17`):** Verified PASS on local macOS (`10/10` XCTest, `0` audit findings).
 - [ ] Installed and launched cleanly on a **brand-new clean macOS user account** with zero crashes or missing-cache errors.
 - [ ] Activity Monitor confirms `Sandbox = Yes` for `Stelrim`.
 - [ ] Closing the main window via the red `X` button allows clean reopening via **both** clicking the Dock icon and `Window` → `Show Main Window` (`⌘0`).
+
+### 2. Feature 2 — Microphone & 48 kHz AAC Audio Verification
+- [ ] Built-in mic, Bluetooth headphones / AirPods Pro 3, and external USB/XLR mics appear in **Microphone Source** and hot-plug cleanly.
+- [ ] Live VU meter animates in real time when speaking and drops to zero when **Mute** is enabled.
+- [ ] Recorded `.mp4` plays in QuickTime Player with `AAC, 48000 Hz` audio synced to lip movement.
+- [ ] Denying macOS Microphone permission displays clear recovery guidance without blocking video preview/recording.
 
 ### 2. Visual Layout, Responsiveness & WCAG 2.2 AA Accessibility
 - [ ] Light Mode, Dark Mode, High Contrast, and Reduce Transparency render with legible contrast (`>= 4.5:1`).
