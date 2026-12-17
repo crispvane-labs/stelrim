@@ -1,0 +1,50 @@
+# Stelrim — User Guide & Structured Tester Checklist (`v0.1 Prototype`)
+
+**Build Version:** `0.1.0 (1)`  
+**Target Platform & OS Version:** `macOS 27.2+` (Apple Silicon `arm64`, App Sandbox enabled)  
+**Test Environment:** Local macOS + Brand-New Clean macOS User Account (Recommended Shoestring Stage 1)  
+**Test Date:** `2026-12-17`
+
+---
+
+## Part A — Visual User Guide (Step-by-Step Workflows)
+
+1. **First-Run Onboarding & Zero-PII Local State:**
+   - Launch Stelrim. Expected: Opens directly into the 9:16 vertical recording workspace in `< 2s` with zero account wall, zero telemetry, and a single native macOS Camera permission prompt.
+2. **Feature 1 — Live 9:16 Camera Preview & Vertical MP4 Recording:**
+   - Choose a camera source (MacBook front camera, iPhone Continuity Camera, or USB webcam).
+   - Select Resolution (`1080p` default, `720p` low-bandwidth, or `4K UHD`), Frame Rate (`30` or `60 fps`), and Codec (`H.264` universal default or `HEVC`).
+   - Click **Start Recording**, observe the live Shorts timer (`≤ 60s` / `≤ 3:00`), click **Stop & Save**, and pick a save folder in the macOS Save dialog.
+   - Expected: Output `.mp4` has exact `9:16` vertical dimensions (`1080 × 1920`, `720 × 1280`, or `2160 × 3840`), zero black bars, and Fast Start playback.
+3. **Menu Bar, Appearance & Help:**
+   - Verify top menu bar row alongside `Help` is sorted alphabetically (`Edit`, `File`, `Help`, `Settings`, `View`, `Window`), with `About Stelrim` under `Stelrim`.
+   - Toggle `Settings` → `Switch Light/Dark modes` (`⇧⌘D`) and verify both modes render with crisp WCAG 2.2 AA contrast.
+
+---
+
+## Part B — Structured Tester Verification Checklist
+
+### 1. Clean-Install, Sandbox & Window Reopen Integrity
+- [ ] Installed and launched cleanly on a **brand-new clean macOS user account** with zero crashes or missing-cache errors.
+- [ ] Activity Monitor confirms `Sandbox = Yes` for `Stelrim`.
+- [ ] Closing the main window via the red `X` button allows clean reopening via **both** clicking the Dock icon and `Window` → `Show Main Window` (`⌘0`).
+
+### 2. Visual Layout, Responsiveness & WCAG 2.2 AA Accessibility
+- [ ] Light Mode, Dark Mode, High Contrast, and Reduce Transparency render with legible contrast (`>= 4.5:1`).
+- [ ] Full keyboard navigation (`Tab` / `Shift+Tab` / `Space` / `Return`) and VoiceOver announce every camera, preset, record, and help control (`>= 24×24 pt` targets).
+
+### 3. Resilience, Offline & Failure Cases
+- [ ] Denying macOS Camera permission displays clear recovery guidance with a button to open System Settings without crashing.
+- [ ] Cancelling the Save dialog after stopping a recording cleanly discards the temporary file and resets the UI.
+- [ ] Disconnecting an external webcam or Continuity Camera updates the camera list gracefully without freezing.
+- [ ] App records and saves normally while completely offline (Airplane Mode / Wi-Fi off).
+
+---
+
+## Part C — Tester Sign-Off & Defect Log
+
+| ID | Severity (`Blocker`/`High`/`Med`/`Low`) | Screen / Flow | Reproduction Steps | Expected vs. Actual | Disposition |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `T-01` | | | | | |
+
+**Overall Verdict:** `[ ] PASS for Next Feature / Checkpoint` / `[ ] HOLD — Requires Fix`

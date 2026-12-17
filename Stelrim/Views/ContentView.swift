@@ -3,75 +3,250 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var themeManager: AppThemeManager
     @Binding var selectedHelpTopic: HelpTopic?
+    @StateObject private var captureController = VerticalCaptureController()
+
+    private var formattedElapsed: String {
+        let total = Int(captureController.elapsedSeconds)
+        let minutes = total / 60
+        let seconds = total % 60
+        return String(format: "%02d:%02d", minutes, seconds)
+    }
+
+    private var durationStatus: ShortsDurationStatus {
+        ShortsDurationStatus.evaluate(seconds: captureController.elapsedSeconds)
+    }
 
     var body: some View {
         HStack(spacing: 24) {
-            // 9:16 Vertical Shorts Stage Placeholder (Feature 1 will mount live AVFoundation preview here)
+            // Strict 9:16 Vertical YouTube Shorts Stage
             ZStack {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(Color.black.opacity(0.88))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .strokeBorder(.secondary.opacity(0.35), lineWidth: 1)
-                    )
-
-                VStack(spacing: 12) {
-                    Image(systemName: "video.fill")
-                        .font(.system(size: 36))
-                        .foregroundStyle(.white)
-                    Text("9:16 Vertical Stage")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                    Text("1080 × 1920 Default • Up to 4K 60 fps")
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.75))
+                if captureController.discoveryService.authorizationState == .authorized {
+                    CameraPreviewView(session: captureController.session)
+                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                } else {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(Color.black.opacity(0.9))
+                        .overlay(
+                            VStack(spacing: 12) {
+                                Image(systemName: "video.slash.fill")
+                                    .font(.system(size: 34))
+                                    .foregroundStyle(.white)
+                                Text("Camera Preview Unavailable")
+                                    .font(.headline)
+                                    .foregroundStyle(.white)
+                                Text("Grant macOS Camera permission to preview and record 9:16 vertical Shorts.")
+                                    .font(.caption)
+                                    .multilineTextAlignment(.center)
+                                    .foregroundStyle(.white.opacity(0.75))
+                                    .padding(.horizontal, 16)
+                                Button("Open Camera Privacy Settings") {
+                                    captureController.openSystemCameraPrivacySettings()
+                                }
+                                .buttonStyle(.borderedProminent)
+                            }
+                        )
                 }
-                .padding()
+
+                // Optional YouTube Shorts Mobile Safe-Zone Overlay
+                if captureController.showSafeZoneGuides {
+                    GeometryReader { geo in
+                        ZStack(alignment: .bottomLeading) {
+                            // Bottom 18% Shorts title/channel UI zone
+                            Rectangle()
+                                .fill(Color.yellow.opacity(0.14))
+                                .frame(height: geo.size.height * 0.18)
+                                .overlay(alignment: .top) {
+                                    Text("Shorts Mobile UI Overlay Zone (Keep Captions Above)")
+                                        .font(.system(size: 9, weight: .semibold))
+                                        .foregroundStyle(.yellow)
+                                        .padding(.top, 4)
+                                }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                        .allowsHitTesting(false)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                }
+
+                // Live Recording Badge & Timer
+                if captureController.isRecording {
+                    VStack {
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(Color.red)
+                                .frame(width: 10, height: 10)
+                            Text("\(formattedElapsed) / 03:00")
+                                .font(.system(.caption, design: .monospaced).bold())
+                                .foregroundStyle(.white)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color.black.opacity(0.75), in: Capsule())
+                        .padding(.top, 12)
+                        Spacer()
+                    }
+                }
             }
             .aspectRatio(9.0 / 16.0, contentMode: .fit)
-            .frame(minHeight: 420)
+            .frame(minHeight: 460)
+            .overlay(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(captureController.isRecording ? Color.red : Color.secondary.opacity(0.35), lineWidth: captureController.isRecording ? 2.5 : 1)
+            )
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("9 by 16 vertical video preview stage, 1080 by 1920 default, up to 4K 60 frames per second")
+            .accessibilityLabel("9 by 16 vertical video preview stage")
 
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Stelrim")
-                    .font(.largeTitle.bold())
+            // Controls Sidebar
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Stelrim")
+                            .font(.largeTitle.bold())
+                        Text("9:16 YouTube Shorts Recorder")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
 
-                Text("Local-first macOS 9:16 YouTube Shorts recorder with ordered BYOK AI captions.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    Divider()
 
-                Divider()
+                    // Camera Picker
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("Camera Source")
+                                .font(.headline)
+                            Spacer()
+                            Button {
+                                captureController.discoveryService.refreshCameras()
+                            } label: {
+                                Image(systemName: "arrow.clockwise")
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(captureController.isRecording)
+                            .accessibilityLabel("Refresh camera list")
+                        }
 
-                Label("Appearance: \(themeManager.preference.displayName)", systemImage: themeManager.preference == .dark ? "moon.fill" : "sun.max.fill")
-                    .font(.callout)
+                        if captureController.discoveryService.cameras.isEmpty {
+                            Text("No cameras detected")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Picker("Camera Source", selection: Binding(
+                                get: { captureController.selectedCameraID ?? captureController.discoveryService.cameras.first?.id ?? "" },
+                                set: { captureController.selectCamera($0) }
+                            )) {
+                                ForEach(captureController.discoveryService.cameras) { cam in
+                                    Text(cam.localizedName).tag(cam.id)
+                                }
+                            }
+                            .labelsHidden()
+                            .disabled(captureController.isRecording)
+                        }
+                    }
 
-                Button {
-                    themeManager.toggleLightDarkMode()
-                } label: {
-                    Label("Switch Light/Dark modes", systemImage: "circle.lefthalf.filled")
-                        .frame(minHeight: 24)
+                    // Resolution, Frame Rate & Codec
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Output Format (9:16 MP4)")
+                            .font(.headline)
+
+                        Picker("Resolution", selection: $captureController.settings.resolution) {
+                            ForEach(VideoResolutionPreset.allCases) { preset in
+                                Text(preset.displayLabel).tag(preset)
+                            }
+                        }
+                        .disabled(captureController.isRecording)
+
+                        Picker("Frame Rate", selection: $captureController.settings.frameRate) {
+                            ForEach(VideoFrameRate.allCases) { rate in
+                                Text(rate.displayLabel).tag(rate)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .disabled(captureController.isRecording)
+
+                        Picker("Codec", selection: $captureController.settings.codec) {
+                            ForEach(VideoCodecOption.allCases) { codec in
+                                Text(codec.displayLabel).tag(codec)
+                            }
+                        }
+                        .disabled(captureController.isRecording)
+
+                        Toggle("Show Shorts Mobile Safe-Zone Guide", isOn: $captureController.showSafeZoneGuides)
+                            .font(.callout)
+                    }
+
+                    Divider()
+
+                    // Record / Stop Primary CTA
+                    VStack(alignment: .leading, spacing: 8) {
+                        if captureController.isRecording {
+                            Button(role: .destructive) {
+                                Task {
+                                    await captureController.stopRecordingAndPromptSave()
+                                }
+                            } label: {
+                                Label("Stop & Save MP4 (\(formattedElapsed))", systemImage: "stop.circle.fill")
+                                    .frame(maxWidth: .infinity, minHeight: 32)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.red)
+                            .accessibilityHint("Stops recording and opens the Save dialog for your vertical MP4 file")
+
+                            Text(durationStatus.statusLabel)
+                                .font(.caption.bold())
+                                .foregroundStyle(durationStatus == .exceedsShortsLimit ? .orange : .secondary)
+                        } else {
+                            Button {
+                                captureController.startRecording()
+                            } label: {
+                                Label("Start 9:16 Recording", systemImage: "record.circle")
+                                    .frame(maxWidth: .infinity, minHeight: 32)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(captureController.discoveryService.authorizationState != .authorized || captureController.discoveryService.cameras.isEmpty)
+                            .accessibilityHint("Starts recording a 9 by 16 vertical MP4 video locally on your Mac")
+                        }
+
+                        Text(captureController.statusMessage)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        if let error = captureController.errorMessage {
+                            Text(error)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+
+                    Divider()
+
+                    // Appearance & Privacy Quick Actions
+                    HStack {
+                        Button {
+                            themeManager.toggleLightDarkMode()
+                        } label: {
+                            Label(themeManager.preference == .dark ? "Light Mode" : "Dark Mode", systemImage: "circle.lefthalf.filled")
+                                .frame(minHeight: 24)
+                        }
+                        .buttonStyle(.bordered)
+
+                        Button {
+                            selectedHelpTopic = .privacyAndSecurity
+                        } label: {
+                            Label("Privacy", systemImage: "lock.shield")
+                                .frame(minHeight: 24)
+                        }
+                        .buttonStyle(.bordered)
+                    }
                 }
-                .buttonStyle(.borderedProminent)
-                .accessibilityHint("Toggles Stelrim between Light Mode and Dark Mode")
-
-                Button {
-                    selectedHelpTopic = .privacyAndSecurity
-                } label: {
-                    Label("Privacy & Security", systemImage: "lock.shield")
-                        .frame(minHeight: 24)
-                }
-                .buttonStyle(.bordered)
-
-                Spacer()
-
-                Text("Shell Scaffold Ready • Phase 2 Feature 1 Next")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .padding(.trailing, 4)
             }
-            .frame(minWidth: 280, maxWidth: 360, alignment: .leading)
+            .frame(minWidth: 320, maxWidth: 380)
         }
         .padding(24)
-        .frame(minWidth: 680, minHeight: 520)
+        .frame(minWidth: 740, minHeight: 560)
+        .task {
+            await captureController.bootstrapCameraSession()
+        }
     }
 }
