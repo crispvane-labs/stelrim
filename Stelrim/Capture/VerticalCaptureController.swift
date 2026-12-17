@@ -239,6 +239,7 @@ public final class VerticalCaptureController: ObservableObject {
     @Published public private(set) var elapsedSeconds: TimeInterval = 0
     @Published public private(set) var statusMessage: String = "Select a camera to begin."
     @Published public private(set) var errorMessage: String?
+    @Published public private(set) var lastSavedVideoURL: URL?
 
     private let captureQueue = DispatchQueue(label: "com.crispvanelabs.stelrim.captureQueue", qos: .userInitiated)
     private let audioQueue = DispatchQueue(label: "com.crispvanelabs.stelrim.audioQueue", qos: .userInitiated)
@@ -516,6 +517,7 @@ public final class VerticalCaptureController: ObservableObject {
                     try FileManager.default.removeItem(at: destinationURL)
                 }
                 try FileManager.default.moveItem(at: tempURL, to: destinationURL)
+                lastSavedVideoURL = destinationURL
                 statusMessage = "Saved \(destinationURL.lastPathComponent)"
                 errorMessage = nil
             } catch {

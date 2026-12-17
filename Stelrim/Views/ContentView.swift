@@ -6,6 +6,7 @@ struct ContentView: View {
     @Binding var selectedHelpTopic: HelpTopic?
     @Binding var isShowingAIKeysSheet: Bool
     @StateObject private var captureController = VerticalCaptureController()
+    @StateObject private var captionController = CaptionGenerationController()
 
     private var formattedElapsed: String {
         let total = Int(captureController.elapsedSeconds)
@@ -286,6 +287,96 @@ struct ContentView: View {
                                 .font(.caption)
                                 .foregroundStyle(.red)
                                 .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+
+                    Divider()
+
+                    // Feature 4: Multilingual Audio-Only AI Captions & Waterfall Fallback
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("AI Captions (Audio-Only)")
+                                .font(.headline)
+                            Spacer()
+                            if captionController.result != nil {
+                                Text("AI-Generated")
+                                    .font(.caption2.bold())
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Color.accentColor.opacity(0.18), in: Capsule())
+                            }
+                        }
+
+                        Picker("Caption Language", selection: $captionController.selectedLanguage) {
+                            ForEach(CaptionLanguageOption.allCases) { lang in
+                                Text(lang.displayName).tag(lang)
+                            }
+                        }
+                        .disabled(captionController.isGenerating)
+
+                        HStack(spacing: 8) {
+                            Button {
+                                Task {
+                                    if let savedURL = captureController.lastSavedVideoURL {
+                                        await captionController.generateCaptions(for: savedURL, using: aiKeyManager)
+                                    } else {
+                                        await captionController.pickMP4AndGenerateCaptions(using: aiKeyManager)
+                                    }
+                                }
+                            } label: {
+                                Label(
+                                    captionController.isGenerating ? "Generating…" : (captureController.lastSavedVideoURL == nil ? "Caption MP4…" : "Caption Last Short"),
+                                    systemImage: "captions.bubble"
+                                )
+                                .frame(maxWidth: .infinity, minHeight: 26)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(captionController.isGenerating || captureController.isRecording)
+
+                            if captionController.result != nil {
+                                Button {
+                                    captionController.exportSRT()
+                                } label: {
+                                    Label("Export .srt", systemImage: "square.and.arrow.up")
+                                        .frame(minHeight: 26)
+                                }
+                                .buttonStyle(.bordered)
+                            }
+                        }
+
+                        Text(captionController.statusMessage)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        if let captionError = captionController.errorMessage {
+                            Text(captionError)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        if let captionResult = captionController.result {
+                            VStack(alignment: .leading, spacing: 4) {
+                                ForEach(captionResult.attemptLogs) { log in
+                                    Text("#\(log.priorityIndex) \(log.providerName) (\(log.tierName)): \(log.message)")
+                                        .font(.caption2)
+                                        .foregroundStyle(log.succeeded ? Color.green : Color.orange)
+                                }
+
+                                ScrollView {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        ForEach(captionResult.segments) { seg in
+                                            Text("[\(SRTFormatter.formatTimestamp(seg.startSeconds))] \(seg.text)")
+                                                .font(.caption)
+                                                .textSelection(.enabled)
+                                                .frame(maxWidth: .infinity, alignment: .leading)
+                                        }
+                                    }
+                                }
+                                .frame(maxHeight: 110)
+                                .padding(8)
+                                .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+                            }
                         }
                     }
 

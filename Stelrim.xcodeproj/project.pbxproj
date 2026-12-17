@@ -25,10 +25,15 @@
 		A10000160000000000000001 /* AIKeyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000180000000000000001 /* AIKeyModels.swift */; };
 		A10000170000000000000001 /* AIKeyChainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000190000000000000001 /* AIKeyChainManager.swift */; };
 		A10000180000000000000001 /* AIKeysManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000200000000000000001 /* AIKeysManagementView.swift */; };
+		A10000190000000000000001 /* CaptionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000210000000000000001 /* CaptionModels.swift */; };
+		A10000200000000000000001 /* AudioTrackExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000220000000000000001 /* AudioTrackExtractor.swift */; };
+		A10000210000000000000001 /* CaptionWaterfallEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000230000000000000001 /* CaptionWaterfallEngine.swift */; };
+		A10000220000000000000001 /* CaptionGenerationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000240000000000000001 /* CaptionGenerationController.swift */; };
 		A20000010000000000000001 /* StelrimShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* StelrimShellTests.swift */; };
 		A20000020000000000000001 /* CaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000020000000000000001 /* CaptureSettingsTests.swift */; };
 		A20000030000000000000001 /* AudioCaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000030000000000000001 /* AudioCaptureSettingsTests.swift */; };
 		A20000040000000000000001 /* AIKeyManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000040000000000000001 /* AIKeyManagerTests.swift */; };
+		A20000050000000000000001 /* CaptionWaterfallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000050000000000000001 /* CaptionWaterfallTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -62,10 +67,15 @@
 		B10000180000000000000001 /* AIKeyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeyModels.swift; sourceTree = "<group>"; };
 		B10000190000000000000001 /* AIKeyChainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeyChainManager.swift; sourceTree = "<group>"; };
 		B10000200000000000000001 /* AIKeysManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeysManagementView.swift; sourceTree = "<group>"; };
+		B10000210000000000000001 /* CaptionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionModels.swift; sourceTree = "<group>"; };
+		B10000220000000000000001 /* AudioTrackExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioTrackExtractor.swift; sourceTree = "<group>"; };
+		B10000230000000000000001 /* CaptionWaterfallEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionWaterfallEngine.swift; sourceTree = "<group>"; };
+		B10000240000000000000001 /* CaptionGenerationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionGenerationController.swift; sourceTree = "<group>"; };
 		B20000010000000000000001 /* StelrimShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StelrimShellTests.swift; sourceTree = "<group>"; };
 		B20000020000000000000001 /* CaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSettingsTests.swift; sourceTree = "<group>"; };
 		B20000030000000000000001 /* AudioCaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureSettingsTests.swift; sourceTree = "<group>"; };
 		B20000040000000000000001 /* AIKeyManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeyManagerTests.swift; sourceTree = "<group>"; };
+		B20000050000000000000001 /* CaptionWaterfallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionWaterfallTests.swift; sourceTree = "<group>"; };
 		P10000010000000000000001 /* Stelrim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stelrim.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		P20000010000000000000001 /* StelrimTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StelrimTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -103,6 +113,7 @@
 				G10000060000000000000001 /* AI */,
 				G10000020000000000000001 /* App */,
 				G10000050000000000000001 /* Audio */,
+				G10000070000000000000001 /* Captions */,
 				G10000040000000000000001 /* Capture */,
 				G10000030000000000000001 /* Views */,
 				B10000100000000000000001 /* Assets.xcassets */,
@@ -121,6 +132,17 @@
 				B10000190000000000000001 /* AIKeyChainManager.swift */,
 			);
 			path = AI;
+			sourceTree = "<group>";
+		};
+		G10000070000000000000001 /* Captions */ = {
+			isa = PBXGroup;
+			children = (
+				B10000210000000000000001 /* CaptionModels.swift */,
+				B10000220000000000000001 /* AudioTrackExtractor.swift */,
+				B10000230000000000000001 /* CaptionWaterfallEngine.swift */,
+				B10000240000000000000001 /* CaptionGenerationController.swift */,
+			);
+			path = Captions;
 			sourceTree = "<group>";
 		};
 		G10000050000000000000001 /* Audio */ = {
@@ -171,6 +193,7 @@
 				B20000020000000000000001 /* CaptureSettingsTests.swift */,
 				B20000030000000000000001 /* AudioCaptureSettingsTests.swift */,
 				B20000040000000000000001 /* AIKeyManagerTests.swift */,
+				B20000050000000000000001 /* CaptionWaterfallTests.swift */,
 			);
 			path = StelrimTests;
 			sourceTree = "<group>";
@@ -292,6 +315,10 @@
 				A10000160000000000000001 /* AIKeyModels.swift in Sources */,
 				A10000170000000000000001 /* AIKeyChainManager.swift in Sources */,
 				A10000180000000000000001 /* AIKeysManagementView.swift in Sources */,
+				A10000190000000000000001 /* CaptionModels.swift in Sources */,
+				A10000200000000000000001 /* AudioTrackExtractor.swift in Sources */,
+				A10000210000000000000001 /* CaptionWaterfallEngine.swift in Sources */,
+				A10000220000000000000001 /* CaptionGenerationController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -303,6 +330,7 @@
 				A20000020000000000000001 /* CaptureSettingsTests.swift in Sources */,
 				A20000030000000000000001 /* AudioCaptureSettingsTests.swift in Sources */,
 				A20000040000000000000001 /* AIKeyManagerTests.swift in Sources */,
+				A20000050000000000000001 /* CaptionWaterfallTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
