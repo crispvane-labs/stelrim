@@ -279,39 +279,6 @@ private final class CaptureSampleBufferDelegate: NSObject,
     }
 }
 
-public struct MacOSSystemEffectsSnapshot: Equatable, Sendable {
-    public let centerStageEnabled: Bool
-    public let portraitEnabled: Bool
-    public let studioLightEnabled: Bool
-    public let reactionsEnabled: Bool
-    public let backgroundReplacementEnabled: Bool
-    public let activeMicModeName: String
-
-    @MainActor
-    public static func current() -> MacOSSystemEffectsSnapshot {
-        let micName: String
-        switch AVCaptureDevice.activeMicrophoneMode {
-        case .voiceIsolation:
-            micName = "Voice Isolation"
-        case .wideSpectrum:
-            micName = "Wide Spectrum"
-        case .standard:
-            micName = "Standard"
-        @unknown default:
-            micName = "Standard"
-        }
-
-        return MacOSSystemEffectsSnapshot(
-            centerStageEnabled: AVCaptureDevice.isCenterStageEnabled,
-            portraitEnabled: AVCaptureDevice.isPortraitEffectEnabled,
-            studioLightEnabled: AVCaptureDevice.isStudioLightEnabled,
-            reactionsEnabled: AVCaptureDevice.reactionEffectsEnabled,
-            backgroundReplacementEnabled: AVCaptureDevice.isBackgroundReplacementEnabled,
-            activeMicModeName: micName
-        )
-    }
-}
-
 @MainActor
 public final class VerticalCaptureController: ObservableObject {
     private static let selectedCameraKey = "stelrim.capture.cameraID.v1"
@@ -322,7 +289,6 @@ public final class VerticalCaptureController: ObservableObject {
     private static let safeZoneKey = "stelrim.capture.safeZone.v1"
     private static let audioChannelKey = "stelrim.audio.channelMode.v1"
     private static let audioMutedKey = "stelrim.audio.muted.v1"
-    private static let systemDefaultsAppliedKey = "stelrim.macos.effects.defaults.applied.v1"
 
     public let session = AVCaptureSession()
     public let discoveryService = CameraDiscoveryService()
@@ -358,7 +324,7 @@ public final class VerticalCaptureController: ObservableObject {
     @Published public var showSafeZoneGuides: Bool {
         didSet { userDefaults.set(showSafeZoneGuides, forKey: Self.safeZoneKey) }
     }
-    @Published public private(set) var systemEffects: MacOSSystemEffectsSnapshot = .current()
+    @Published public private(set) var activeMicModeName: String = VerticalCaptureController.currentMicModeName()
     @Published public private(set) var liveAudioLevel: Double = 0.0
     @Published public private(set) var isRecording: Bool = false
     @Published public private(set) var isPaused: Bool = false
@@ -408,34 +374,30 @@ public final class VerticalCaptureController: ObservableObject {
         }
     }
 
-    public func applyFirstRunMacOSEffectDefaultsIfNeeded() {
-        if !userDefaults.bool(forKey: Self.systemDefaultsAppliedKey) {
-            // Apply all writable macOS Control Center defaults cleanly on first install:
-            // Centre Stage = ON (cooperative so user can still toggle).
-            // Portrait, Studio Light, Edge Light, Reactions, Background, and Mic Mode are
-            // OS-owned Control Center settings opened via showSystemUserInterface.
-            AVCaptureDevice.centerStageControlMode = .cooperative
-            AVCaptureDevice.isCenterStageEnabled = true
-            userDefaults.set(true, forKey: Self.systemDefaultsAppliedKey)
+    private static func currentMicModeName() -> String {
+        switch AVCaptureDevice.activeMicrophoneMode {
+        case .voiceIsolation:
+            return "Voice Isolation"
+        case .wideSpectrum:
+            return "Wide Spectrum"
+        case .standard:
+            return "Standard"
+        @unknown default:
+            return "Standard"
         }
-        refreshSystemEffectsSnapshot()
     }
 
-    public func refreshSystemEffectsSnapshot() {
-        systemEffects = MacOSSystemEffectsSnapshot.current()
+    public func refreshMicMode() {
+        activeMicModeName = Self.currentMicModeName()
     }
 
     public func openSystemMicModePicker() {
         AVCaptureDevice.showSystemUserInterface(.microphoneModes)
     }
 
-    public func openSystemVideoEffectsPicker() {
-        AVCaptureDevice.showSystemUserInterface(.videoEffects)
-    }
-
     public func bootstrapCameraSession() async {
         errorMessage = nil
-        applyFirstRunMacOSEffectDefaultsIfNeeded()
+        refreshMicMode()
 
         let cameraAuthorized = await discoveryService.requestAccessIfNeeded()
         let micAuthorized = await microphoneDiscoveryService.requestAccessIfNeeded()
@@ -464,7 +426,7 @@ public final class VerticalCaptureController: ObservableObject {
                 configureAudioInput(for: firstMic.id)
             }
         }
-        refreshSystemEffectsSnapshot()
+        refreshMicMode()
     }
 
     public func selectCamera(_ cameraID: String) {
@@ -700,7 +662,6 @@ public final class VerticalCaptureController: ObservableObject {
                 Task { @MainActor [weak self] in
                     self?.errorMessage = nil
                     self?.statusMessage = "Live preview: \(deviceName)"
-                    self?.refreshSystemEffectsSnapshot()
                 }
             } catch {
                 session.commitConfiguration()
@@ -752,7 +713,7 @@ public final class VerticalCaptureController: ObservableObject {
                 }
 
                 Task { @MainActor [weak self] in
-                    self?.refreshSystemEffectsSnapshot()
+                    self?.refreshMicMode()
                 }
             } catch {
                 session.commitConfiguration()

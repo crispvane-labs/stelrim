@@ -71,6 +71,7 @@ final class CaptionBurnerTests: XCTestCase {
         controller.selectedLanguage = .japanese
         controller.selectedColorScheme = .light
         controller.captionPosition = CaptionNormalizedPosition(x: 0.35, y: 0.42)
+        controller.customCaptionText = "Live Shorts caption"
 
         let reloaded = CaptionGenerationController(userDefaults: defaults)
         XCTAssertFalse(reloaded.captionsEnabled)
@@ -78,6 +79,7 @@ final class CaptionBurnerTests: XCTestCase {
         XCTAssertEqual(reloaded.selectedColorScheme, .light)
         XCTAssertEqual(reloaded.captionPosition.x, 0.35, accuracy: 0.0001)
         XCTAssertEqual(reloaded.captionPosition.y, 0.42, accuracy: 0.0001)
+        XCTAssertEqual(reloaded.customCaptionText, "Live Shorts caption")
     }
 
     @MainActor

@@ -9,6 +9,7 @@ public final class CaptionGenerationController: ObservableObject {
     public static let colorSchemeStorageKey = "stelrim.captions.colorScheme.v1"
     public static let positionXStorageKey = "stelrim.captions.posX.v1"
     public static let positionYStorageKey = "stelrim.captions.posY.v1"
+    public static let customCaptionTextStorageKey = "stelrim.captions.customText.v1"
 
     @Published public var captionsEnabled: Bool {
         didSet { userDefaults.set(captionsEnabled, forKey: Self.captionsEnabledKey) }
@@ -25,12 +26,15 @@ public final class CaptionGenerationController: ObservableObject {
             userDefaults.set(captionPosition.y, forKey: Self.positionYStorageKey)
         }
     }
+    @Published public var customCaptionText: String {
+        didSet { userDefaults.set(customCaptionText, forKey: Self.customCaptionTextStorageKey) }
+    }
 
     @Published public private(set) var isGenerating: Bool = false
     @Published public private(set) var isBurning: Bool = false
     @Published public private(set) var result: CaptionGenerationResult?
     @Published public private(set) var lastSourceVideoURL: URL?
-    @Published public private(set) var statusMessage: String = "Record or select an MP4 to generate AI captions."
+    @Published public private(set) var statusMessage: String = "Enter captions above or configure AI API keys below."
     @Published public private(set) var errorMessage: String?
 
     private let engine: CaptionWaterfallEngine
@@ -72,6 +76,8 @@ public final class CaptionGenerationController: ObservableObject {
         } else {
             self.captionPosition = .default
         }
+
+        self.customCaptionText = userDefaults.string(forKey: Self.customCaptionTextStorageKey) ?? ""
     }
 
     public func generateCaptions(
@@ -118,18 +124,6 @@ public final class CaptionGenerationController: ObservableObject {
         }
 
         isGenerating = false
-    }
-
-    public func pickMP4AndGenerateCaptions(using keyManager: AIKeyChainManager) async {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.mpeg4Movie]
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = false
-        panel.title = "Choose a Recorded MP4 to Caption"
-
-        if panel.runModal() == .OK, let url = panel.url {
-            await generateCaptions(for: url, using: keyManager)
-        }
     }
 
     public func exportSRT() {

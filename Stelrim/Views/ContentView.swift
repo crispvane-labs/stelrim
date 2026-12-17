@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var isShowingNetworkCamerasSheet = false
     @State private var isHoveringCaptionBox = false
     @State private var dragStartPosition: CaptionNormalizedPosition?
+    @State private var previewWidth: CGFloat = 280
 
     private var formattedElapsed: String {
         let total = Int(captureController.elapsedSeconds)
@@ -87,7 +88,10 @@ struct ContentView: View {
                     // Draggable 4-Rounded-Corner Caption Box with Hover Red Cross (x) to Hide
                     if captionController.captionsEnabled {
                         GeometryReader { geo in
-                            let previewText = captionController.result?.segments.first?.text ?? "Rounded Shorts caption preview"
+                            let trimmedCustom = captionController.customCaptionText.trimmingCharacters(in: .whitespacesAndNewlines)
+                            let previewText = trimmedCustom.isEmpty
+                                ? (captionController.result?.segments.first?.text ?? "Rounded Shorts caption preview")
+                                : trimmedCustom
                             let posX = geo.size.width * CGFloat(captionController.captionPosition.x)
                             let posY = geo.size.height * CGFloat(captionController.captionPosition.y)
 
@@ -168,6 +172,13 @@ struct ContentView: View {
                 }
                 .aspectRatio(9.0 / 16.0, contentMode: .fit)
                 .frame(minHeight: 460)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.width
+                } action: { newWidth in
+                    if newWidth > 0 {
+                        previewWidth = newWidth
+                    }
+                }
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
                         .strokeBorder(
@@ -220,10 +231,12 @@ struct ContentView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("Stop and save recording")
                     }
+                    .frame(width: previewWidth)
 
                     Text(durationStatus.statusLabel)
                         .font(.caption.bold())
                         .foregroundStyle(durationStatus == .exceedsShortsLimit ? .orange : .secondary)
+                        .frame(width: previewWidth)
                 } else {
                     Button {
                         captureController.startRecording()
@@ -238,6 +251,7 @@ struct ContentView: View {
                             )
                     }
                     .buttonStyle(.plain)
+                    .frame(width: previewWidth)
                     .disabled(captureController.discoveryService.authorizationState != .authorized || captureController.discoveryService.cameras.isEmpty)
                     .opacity((captureController.discoveryService.authorizationState != .authorized || captureController.discoveryService.cameras.isEmpty) ? 0.5 : 1.0)
                     .accessibilityHint("Starts recording a 9 by 16 vertical MP4 video locally")
@@ -257,23 +271,19 @@ struct ContentView: View {
                             .multilineTextAlignment(.center)
                     }
                 }
+                .frame(width: previewWidth)
             }
             .frame(minWidth: 280, maxWidth: 340)
 
             // MARK: - Right Column: Always-Visible Scrollbar Settings & Controls Sidebar
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Stelrim")
-                            .font(.largeTitle.bold())
-                        Text("9:16 YouTube Shorts Recorder")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text("Stelrim")
+                        .font(.largeTitle.bold())
 
                     Divider()
 
-                    // Camera Source & macOS Video Effects
+                    // Camera Source
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("Camera Source")
@@ -281,7 +291,6 @@ struct ContentView: View {
                             Spacer()
                             Button {
                                 captureController.discoveryService.refreshCameras()
-                                captureController.refreshSystemEffectsSnapshot()
                             } label: {
                                 Image(systemName: "arrow.clockwise")
                             }
@@ -307,34 +316,18 @@ struct ContentView: View {
                             .disabled(captureController.isRecording)
                         }
 
-                        HStack(spacing: 8) {
-                            Button {
-                                captureController.openSystemVideoEffectsPicker()
-                            } label: {
-                                Label("macOS Video Effects…", systemImage: "camera.filters")
-                                    .frame(maxWidth: .infinity, minHeight: 24)
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                            .help("Open macOS Control Center Video Effects (Centre Stage, Portrait, Studio Light, Edge Light, Reactions, Background)")
-
-                            Button {
-                                isShowingNetworkCamerasSheet = true
-                            } label: {
-                                Label(
-                                    networkCameraStore.cameras.isEmpty ? "Network Cam…" : "Network (\(networkCameraStore.cameras.count))",
-                                    systemImage: "network"
-                                )
-                                .frame(minHeight: 24)
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                            .disabled(captureController.isRecording)
+                        Button {
+                            isShowingNetworkCamerasSheet = true
+                        } label: {
+                            Label(
+                                networkCameraStore.cameras.isEmpty ? "Add Network Camera…" : "Network Cameras (\(networkCameraStore.cameras.count))",
+                                systemImage: "network"
+                            )
+                            .frame(maxWidth: .infinity, minHeight: 24)
                         }
-
-                        Text("Active Effects: Centre Stage \(captureController.systemEffects.centerStageEnabled ? "On" : "Off") • Portrait \(captureController.systemEffects.portraitEnabled ? "On" : "Off") • Studio Light \(captureController.systemEffects.studioLightEnabled ? "On" : "Off") • Reactions \(captureController.systemEffects.reactionsEnabled ? "On" : "Off") • Background \(captureController.systemEffects.backgroundReplacementEnabled ? "On" : "Off")")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .disabled(captureController.isRecording)
                     }
 
                     Divider()
@@ -347,7 +340,7 @@ struct ContentView: View {
                             Spacer()
                             Button {
                                 captureController.microphoneDiscoveryService.refreshMicrophones()
-                                captureController.refreshSystemEffectsSnapshot()
+                                captureController.refreshMicMode()
                             } label: {
                                 Image(systemName: "arrow.clockwise")
                             }
@@ -386,7 +379,7 @@ struct ContentView: View {
 
                             // macOS Mic Mode Selector (Voice Isolation / Standard / Wide Spectrum)
                             HStack {
-                                Label("Mic Mode: \(captureController.systemEffects.activeMicModeName)", systemImage: "waveform.and.mic")
+                                Label("Mic Mode: \(captureController.activeMicModeName)", systemImage: "waveform.and.mic")
                                     .font(.caption.bold())
                                 Spacer()
                                 Button("Select Mic Mode…") {
@@ -545,36 +538,21 @@ struct ContentView: View {
                         .pickerStyle(.segmented)
                         .disabled(captionController.isBurning)
 
-                        HStack(spacing: 8) {
-                            Button {
-                                Task {
-                                    if let savedURL = captureController.lastSavedVideoURL {
-                                        await captionController.generateCaptions(for: savedURL, using: aiKeyManager)
-                                    } else {
-                                        await captionController.pickMP4AndGenerateCaptions(using: aiKeyManager)
-                                    }
-                                }
-                            } label: {
-                                Label(
-                                    captionController.isGenerating ? "Generating…" : (captureController.lastSavedVideoURL == nil ? "Caption MP4…" : "Caption Last Short"),
-                                    systemImage: "captions.bubble"
-                                )
-                                .frame(maxWidth: .infinity, minHeight: 26)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(captionController.isGenerating || captionController.isBurning || captureController.isRecording)
+                        TextField("Enter Captions...", text: $captionController.customCaptionText, axis: .vertical)
+                            .textFieldStyle(.roundedBorder)
+                            .lineLimit(2...4)
+                            .accessibilityLabel("Enter Captions")
 
-                            if captionController.result != nil {
-                                Button {
-                                    captionController.exportSRT()
-                                } label: {
-                                    Label(".srt", systemImage: "square.and.arrow.up")
-                                        .frame(minHeight: 26)
-                                }
-                                .buttonStyle(.bordered)
-                                .disabled(captionController.isBurning)
-                                .accessibilityLabel("Export SRT subtitles")
+                        if captionController.result != nil {
+                            Button {
+                                captionController.exportSRT()
+                            } label: {
+                                Label("Export .srt", systemImage: "square.and.arrow.up")
+                                    .frame(maxWidth: .infinity, minHeight: 26)
                             }
+                            .buttonStyle(.bordered)
+                            .disabled(captionController.isBurning)
+                            .accessibilityLabel("Export SRT subtitles")
                         }
 
                         if captionController.result != nil && captionController.captionsEnabled {
@@ -600,7 +578,7 @@ struct ContentView: View {
                             isShowingAIKeysSheet = true
                         } label: {
                             Label(
-                                "AI API Keys (\(aiKeyManager.orderedEligibleEntries().count) ready / \(aiKeyManager.entries.count) total)",
+                                "AI API Keys For Accurate Captions (\(aiKeyManager.orderedEligibleEntries().count) ready / \(aiKeyManager.entries.count) total)",
                                 systemImage: "key.fill"
                             )
                             .frame(maxWidth: .infinity, minHeight: 26)
@@ -658,7 +636,7 @@ struct ContentView: View {
             captureController.reapplyFrameRate()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            captureController.refreshSystemEffectsSnapshot()
+            captureController.refreshMicMode()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
             captureController.teardownOnTermination()
