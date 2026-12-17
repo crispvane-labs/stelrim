@@ -71,6 +71,32 @@ struct ContentView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
 
+                // Live 4-Rounded-Corner Caption Preview Pill (Positioned in YouTube Shorts Safe Zone)
+                GeometryReader { geo in
+                    let previewText = captionController.result?.segments.first?.text ?? "Rounded Shorts caption preview"
+                    VStack {
+                        Spacer()
+                        HStack {
+                            Spacer(minLength: geo.size.width * 0.06)
+                            Text(previewText)
+                                .font(.system(size: max(11, geo.size.width * 0.044), weight: .bold))
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                                .foregroundStyle(captionController.selectedColorScheme.swiftUIForeground)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(captionController.selectedColorScheme.swiftUIBackground)
+                                )
+                            Spacer(minLength: geo.size.width * 0.15)
+                        }
+                        .padding(.bottom, geo.size.height * 0.20)
+                    }
+                    .allowsHitTesting(false)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+
                 // Live Recording Badge & Timer
                 if captureController.isRecording {
                     VStack {
@@ -312,7 +338,16 @@ struct ContentView: View {
                                 Text(lang.displayName).tag(lang)
                             }
                         }
-                        .disabled(captionController.isGenerating)
+                        .disabled(captionController.isGenerating || captionController.isBurning)
+
+                        Picker("Caption Colour Scheme", selection: $captionController.selectedColorScheme) {
+                            ForEach(CaptionColorScheme.allCases) { scheme in
+                                Text(scheme.shortLabel).tag(scheme)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .disabled(captionController.isBurning)
+                        .accessibilityLabel("Caption colour scheme: Light Mode white background with black text, or Dark Mode black background with white text")
 
                         HStack(spacing: 8) {
                             Button {
@@ -331,17 +366,39 @@ struct ContentView: View {
                                 .frame(maxWidth: .infinity, minHeight: 26)
                             }
                             .buttonStyle(.borderedProminent)
-                            .disabled(captionController.isGenerating || captureController.isRecording)
+                            .disabled(captionController.isGenerating || captionController.isBurning || captureController.isRecording)
 
                             if captionController.result != nil {
                                 Button {
                                     captionController.exportSRT()
                                 } label: {
-                                    Label("Export .srt", systemImage: "square.and.arrow.up")
+                                    Label(".srt", systemImage: "square.and.arrow.up")
                                         .frame(minHeight: 26)
                                 }
                                 .buttonStyle(.bordered)
+                                .disabled(captionController.isBurning)
+                                .accessibilityLabel("Export SRT subtitles")
                             }
+                        }
+
+                        if captionController.result != nil {
+                            Button {
+                                Task {
+                                    await captionController.burnCaptionsAndPromptSave(
+                                        fallbackVideoURL: captureController.lastSavedVideoURL
+                                    )
+                                }
+                            } label: {
+                                Label(
+                                    captionController.isBurning ? "Burning Captions into MP4…" : "Burn Captions & Save MP4…",
+                                    systemImage: "sparkles.tv"
+                                )
+                                .frame(maxWidth: .infinity, minHeight: 28)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.indigo)
+                            .disabled(captionController.isBurning || captionController.isGenerating || captureController.isRecording)
+                            .accessibilityHint("Burns 4-rounded-corner captions in the selected Light or Dark colour scheme onto your 9 by 16 MP4")
                         }
 
                         Text(captionController.statusMessage)

@@ -48,9 +48,15 @@
 - [ ] Explicit Apple Guideline 5.1.2(i) consent modal names the exact third-party AI provider before enabling transmission, and **Revoke All Consent** blocks transmission immediately.
 
 ### 4. Feature 4 — Multilingual Audio-Only AI Captioning & Waterfall Fallback
+- [x] **F4 (`v0.1.0-f4`, `2026-12-18`):** Verified PASS on local macOS (`18/18` XCTest, `0` audit findings).
 - [ ] Extracting audio from a recorded `.mp4` transmits only compressed `.m4a` narration (never video frames) and blocks if no consented key is configured.
 - [ ] When key #1 fails (e.g., invalid/rate-limited `429`), Stelrim automatically falls back to key #2 and logs the provider switch with zero leaked API key characters.
 - [ ] Multilingual captions (English, Mandarin, Korean, Japanese, Auto-Detect) display with clear EU AI Act Art. 50 `"AI-Generated Captions"` label and export cleanly to `.srt`.
+
+### 5. Feature 5 — Rounded-Corner Light/Dark Safe-Zone Caption Burner onto `.mp4`
+- [ ] Strictly two caption colour schemes are offered: **Caption Light Mode** (`#FFFFFF` background, `#000000` text) and **Caption Dark Mode** (`#000000` background, `#FFFFFF` text).
+- [ ] Live preview and burned-in `.mp4` render all **4 rounded corners** positioned above the bottom `18%` YouTube Shorts overlay and clear of the right-edge mobile buttons.
+- [ ] Burned-in `.mp4` plays cleanly in QuickTime Player with synchronized `48 kHz` AAC audio and multilingual captions across `720p`, `1080p`, and `4K`.
 
 ### 2. Visual Layout, Responsiveness & WCAG 2.2 AA Accessibility
 - [ ] Light Mode, Dark Mode, High Contrast, and Reduce Transparency render with legible contrast (`>= 4.5:1`).
