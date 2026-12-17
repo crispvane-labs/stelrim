@@ -1,0 +1,384 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* StelrimApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* StelrimApp.swift */; };
+		A10000020000000000000001 /* StelrimAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000001 /* StelrimAppDelegate.swift */; };
+		A10000030000000000000001 /* AppThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000001 /* AppThemeManager.swift */; };
+		A10000040000000000000001 /* MenuBarCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000001 /* MenuBarCoordinator.swift */; };
+		A10000050000000000000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000001 /* ContentView.swift */; };
+		A10000060000000000000001 /* HelpDocumentSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000001 /* HelpDocumentSheet.swift */; };
+		A10000070000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000001 /* PrivacyInfo.xcprivacy */; };
+		A20000010000000000000001 /* StelrimShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* StelrimShellTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C10000010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D10000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E10000010000000000000001;
+			remoteInfo = Stelrim;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		B10000010000000000000001 /* StelrimApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StelrimApp.swift; sourceTree = "<group>"; };
+		B10000020000000000000001 /* StelrimAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StelrimAppDelegate.swift; sourceTree = "<group>"; };
+		B10000030000000000000001 /* AppThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppThemeManager.swift; sourceTree = "<group>"; };
+		B10000040000000000000001 /* MenuBarCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarCoordinator.swift; sourceTree = "<group>"; };
+		B10000050000000000000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		B10000060000000000000001 /* HelpDocumentSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpDocumentSheet.swift; sourceTree = "<group>"; };
+		B10000070000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B10000080000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000090000000000000001 /* Stelrim.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Stelrim.entitlements; sourceTree = "<group>"; };
+		B20000010000000000000001 /* StelrimShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StelrimShellTests.swift; sourceTree = "<group>"; };
+		P10000010000000000000001 /* Stelrim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stelrim.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		P20000010000000000000001 /* StelrimTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StelrimTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F10000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F20000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G00000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G10000010000000000000001 /* Stelrim */,
+				G20000010000000000000001 /* StelrimTests */,
+				G30000010000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G10000010000000000000001 /* Stelrim */ = {
+			isa = PBXGroup;
+			children = (
+				G10000020000000000000001 /* App */,
+				G10000030000000000000001 /* Views */,
+				B10000080000000000000001 /* Info.plist */,
+				B10000090000000000000001 /* Stelrim.entitlements */,
+				B10000070000000000000001 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Stelrim;
+			sourceTree = "<group>";
+		};
+		G10000020000000000000001 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B10000010000000000000001 /* StelrimApp.swift */,
+				B10000020000000000000001 /* StelrimAppDelegate.swift */,
+				B10000030000000000000001 /* AppThemeManager.swift */,
+				B10000040000000000000001 /* MenuBarCoordinator.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		G10000030000000000000001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B10000050000000000000001 /* ContentView.swift */,
+				B10000060000000000000001 /* HelpDocumentSheet.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		G20000010000000000000001 /* StelrimTests */ = {
+			isa = PBXGroup;
+			children = (
+				B20000010000000000000001 /* StelrimShellTests.swift */,
+			);
+			path = StelrimTests;
+			sourceTree = "<group>";
+		};
+		G30000010000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				P10000010000000000000001 /* Stelrim.app */,
+				P20000010000000000000001 /* StelrimTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E10000010000000000000001 /* Stelrim */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = L10000010000000000000001 /* Build configuration list for PBXNativeTarget "Stelrim" */;
+			buildPhases = (
+				S10000010000000000000001 /* Sources */,
+				F10000010000000000000001 /* Frameworks */,
+				R10000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Stelrim;
+			productName = Stelrim;
+			productReference = P10000010000000000000001 /* Stelrim.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E20000010000000000000001 /* StelrimTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = L20000010000000000000001 /* Build configuration list for PBXNativeTarget "StelrimTests" */;
+			buildPhases = (
+				S20000010000000000000001 /* Sources */,
+				F20000010000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				T20000010000000000000001 /* PBXTargetDependency */,
+			);
+			name = StelrimTests;
+			productName = StelrimTests;
+			productReference = P20000010000000000000001 /* StelrimTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D10000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					E10000010000000000000001 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					E20000010000000000000001 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = E10000010000000000000001;
+					};
+				};
+			};
+			buildConfigurationList = L00000010000000000000001 /* Build configuration list for PBXProject "Stelrim" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = G00000010000000000000001;
+			productRefGroup = G30000010000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E10000010000000000000001 /* Stelrim */,
+				E20000010000000000000001 /* StelrimTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R10000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000070000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S10000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* StelrimApp.swift in Sources */,
+				A10000020000000000000001 /* StelrimAppDelegate.swift in Sources */,
+				A10000030000000000000001 /* AppThemeManager.swift in Sources */,
+				A10000040000000000000001 /* MenuBarCoordinator.swift in Sources */,
+				A10000050000000000000001 /* ContentView.swift in Sources */,
+				A10000060000000000000001 /* HelpDocumentSheet.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		S20000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000010000000000000001 /* StelrimShellTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		T20000010000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E10000010000000000000001 /* Stelrim */;
+			targetProxy = C10000010000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		K00000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		K00000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		K10000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Stelrim/Stelrim.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Stelrim/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.crispvanelabs.stelrim;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		K10000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Stelrim/Stelrim.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Stelrim/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.crispvanelabs.stelrim;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		K20000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.crispvanelabs.stelrim.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stelrim.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Stelrim";
+			};
+			name = Debug;
+		};
+		K20000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.crispvanelabs.stelrim.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stelrim.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Stelrim";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		L00000010000000000000001 /* Build configuration list for PBXProject "Stelrim" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K00000010000000000000001 /* Debug */,
+				K00000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		L10000010000000000000001 /* Build configuration list for PBXNativeTarget "Stelrim" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K10000010000000000000001 /* Debug */,
+				K10000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		L20000010000000000000001 /* Build configuration list for PBXNativeTarget "StelrimTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K20000010000000000000001 /* Debug */,
+				K20000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D10000010000000000000001 /* Project object */;
+}

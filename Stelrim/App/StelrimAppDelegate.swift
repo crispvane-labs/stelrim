@@ -1,0 +1,25 @@
+import AppKit
+
+@MainActor
+public final class StelrimAppDelegate: NSObject, NSApplicationDelegate {
+    public var reopenHandler: (() -> Void)?
+
+    public func applicationDidFinishLaunching(_ notification: Notification) {
+        DispatchQueue.main.async {
+            if let mainMenu = NSApp.mainMenu {
+                MenuBarCoordinator.sortTopLevelMenusAlphabetically(in: mainMenu)
+            }
+        }
+    }
+
+    public func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag {
+            reopenHandler?()
+            for window in sender.windows where window.canBecomeMain {
+                window.makeKeyAndOrderFront(nil)
+                return true
+            }
+        }
+        return true
+    }
+}

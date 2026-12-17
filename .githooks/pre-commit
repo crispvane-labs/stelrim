@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Zero-PII, local-path, and secret pre-commit guard for Stelrim
+staged_files=$(git diff --cached --name-only --diff-filter=ACM)
+if [[ -z "${staged_files}" ]]; then
+  exit 0
+fi
+
+fail=0
+while IFS= read -r file; do
+  [[ -f "${file}" ]] || continue
+  # Block local OS user home paths
+  if grep -En '(/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|C:\\Users\\)' "${file}" >/dev/null 2>&1; then
+    echo "BLOCKED [pre-commit]: Local filesystem user path detected in ${file}"
+    fail=1
+  fi
+  # Block common API keys and private key headers
+  if grep -En '(AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|gsk_[A-Za-z0-9]{20,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)' "${file}" >/dev/null 2>&1; then
+    echo "BLOCKED [pre-commit]: Potential secret or private key detected in ${file}"
+    fail=1
+  fi
+done <<< "${staged_files}"
+
+if [[ "${fail}" -ne 0 ]]; then
+  echo "Commit aborted by zero-PII/secret pre-commit hook."
+  exit 1
+fi

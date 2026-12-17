@@ -1,0 +1,15 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-17T10:26:00Z",
+    "component": {
+      "type": "application",
+      "name": "Stelrim",
+      "version": "0.1.0",
+      "description": "Native macOS 9:16 vertical YouTube Shorts recorder with ordered BYOK AI captions"
+    }
+  },
+  "components": []
+}
