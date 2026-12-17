@@ -155,8 +155,13 @@ public final class AIKeyChainManager: ObservableObject {
     }
 
     /// Returns top-to-bottom priority list of eligible keys ready for waterfall fallback.
+    /// Always tries all eligible Free keys first (top-to-bottom), then falls back to Paid keys (top-to-bottom)
+    /// when no Free keys exist or all Free keys fail.
     public func orderedEligibleEntries() -> [AIAPIKeyEntry] {
-        entries.filter { canTransmitAudio(for: $0) }
+        let eligible = entries.filter { canTransmitAudio(for: $0) }
+        let freeKeys = eligible.filter { $0.tier == .free }
+        let paidKeys = eligible.filter { $0.tier == .paid }
+        return freeKeys + paidKeys
     }
 
     // MARK: - Private Persistence (Zero Secrets)

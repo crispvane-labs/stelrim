@@ -43,14 +43,13 @@ final class StelrimShellTests: XCTestCase {
             topics,
             [
                 "Features and Usage guide",
-                "Insert Search Operator",
                 "Legal & Licenses",
                 "Privacy & Security",
                 "Report a Concern",
-                "Search Operator & Command Reference",
                 "Third Party Notices & Consent"
             ]
         )
         XCTAssertFalse(topics.contains(where: { $0.localizedCaseInsensitiveContains("About") }))
+        XCTAssertFalse(topics.contains(where: { $0.localizedCaseInsensitiveContains("Search Operator") }))
     }
 }

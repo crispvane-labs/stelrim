@@ -52,6 +52,20 @@ public enum CaptionColorScheme: String, CaseIterable, Identifiable, Codable, Sen
     }
 }
 
+/// Normalized caption center position inside the 9:16 stage (x: 0...1 left-to-right, y: 0...1 top-to-bottom).
+public struct CaptionNormalizedPosition: Codable, Equatable, Sendable {
+    public var x: Double
+    public var y: Double
+
+    /// Default position: horizontally balanced inside safe zone, vertically above the bottom 18% YouTube Shorts UI chrome.
+    public static let `default` = CaptionNormalizedPosition(x: 0.46, y: 0.74)
+
+    public init(x: Double, y: Double) {
+        self.x = min(0.92, max(0.08, x.isFinite ? x : Self.default.x))
+        self.y = min(0.92, max(0.08, y.isFinite ? y : Self.default.y))
+    }
+}
+
 /// Resolution-proportional YouTube Shorts safe-zone layout keeping captions above mobile UI chrome.
 public struct CaptionSafeZoneLayout: Equatable, Sendable {
     public let canvasSize: CGSize

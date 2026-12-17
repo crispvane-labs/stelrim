@@ -31,20 +31,16 @@
 		A10000220000000000000001 /* CaptionGenerationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000240000000000000001 /* CaptionGenerationController.swift */; };
 		A10000230000000000000001 /* CaptionAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000250000000000000001 /* CaptionAppearance.swift */; };
 		A10000240000000000000001 /* CaptionVideoBurner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000260000000000000001 /* CaptionVideoBurner.swift */; };
-		A10000250000000000000001 /* ShortsLibraryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000270000000000000001 /* ShortsLibraryModels.swift */; };
-		A10000260000000000000001 /* BooleanSearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000280000000000000001 /* BooleanSearchEngine.swift */; };
-		A10000270000000000000001 /* ShortsLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000290000000000000001 /* ShortsLibraryStore.swift */; };
-		A10000280000000000000001 /* LibrarySearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000300000000000000001 /* LibrarySearchView.swift */; };
 		A10000290000000000000001 /* NetworkCameraModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000310000000000000001 /* NetworkCameraModels.swift */; };
 		A10000300000000000000001 /* NetworkCameraStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000320000000000000001 /* NetworkCameraStore.swift */; };
 		A10000310000000000000001 /* NetworkCamerasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000330000000000000001 /* NetworkCamerasView.swift */; };
+		A10000320000000000000001 /* SaveDestinationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000340000000000000001 /* SaveDestinationManager.swift */; };
 		A20000010000000000000001 /* StelrimShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* StelrimShellTests.swift */; };
 		A20000020000000000000001 /* CaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000020000000000000001 /* CaptureSettingsTests.swift */; };
 		A20000030000000000000001 /* AudioCaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000030000000000000001 /* AudioCaptureSettingsTests.swift */; };
 		A20000040000000000000001 /* AIKeyManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000040000000000000001 /* AIKeyManagerTests.swift */; };
 		A20000050000000000000001 /* CaptionWaterfallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000050000000000000001 /* CaptionWaterfallTests.swift */; };
 		A20000060000000000000001 /* CaptionBurnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000060000000000000001 /* CaptionBurnerTests.swift */; };
-		A20000070000000000000001 /* BooleanSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000070000000000000001 /* BooleanSearchTests.swift */; };
 		A20000080000000000000001 /* NetworkCameraTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000080000000000000001 /* NetworkCameraTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -85,20 +81,16 @@
 		B10000240000000000000001 /* CaptionGenerationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionGenerationController.swift; sourceTree = "<group>"; };
 		B10000250000000000000001 /* CaptionAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionAppearance.swift; sourceTree = "<group>"; };
 		B10000260000000000000001 /* CaptionVideoBurner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionVideoBurner.swift; sourceTree = "<group>"; };
-		B10000270000000000000001 /* ShortsLibraryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortsLibraryModels.swift; sourceTree = "<group>"; };
-		B10000280000000000000001 /* BooleanSearchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BooleanSearchEngine.swift; sourceTree = "<group>"; };
-		B10000290000000000000001 /* ShortsLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortsLibraryStore.swift; sourceTree = "<group>"; };
-		B10000300000000000000001 /* LibrarySearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySearchView.swift; sourceTree = "<group>"; };
 		B10000310000000000000001 /* NetworkCameraModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCameraModels.swift; sourceTree = "<group>"; };
 		B10000320000000000000001 /* NetworkCameraStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCameraStore.swift; sourceTree = "<group>"; };
 		B10000330000000000000001 /* NetworkCamerasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCamerasView.swift; sourceTree = "<group>"; };
+		B10000340000000000000001 /* SaveDestinationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveDestinationManager.swift; sourceTree = "<group>"; };
 		B20000010000000000000001 /* StelrimShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StelrimShellTests.swift; sourceTree = "<group>"; };
 		B20000020000000000000001 /* CaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSettingsTests.swift; sourceTree = "<group>"; };
 		B20000030000000000000001 /* AudioCaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureSettingsTests.swift; sourceTree = "<group>"; };
 		B20000040000000000000001 /* AIKeyManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeyManagerTests.swift; sourceTree = "<group>"; };
 		B20000050000000000000001 /* CaptionWaterfallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionWaterfallTests.swift; sourceTree = "<group>"; };
 		B20000060000000000000001 /* CaptionBurnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionBurnerTests.swift; sourceTree = "<group>"; };
-		B20000070000000000000001 /* BooleanSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BooleanSearchTests.swift; sourceTree = "<group>"; };
 		B20000080000000000000001 /* NetworkCameraTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCameraTests.swift; sourceTree = "<group>"; };
 		P10000010000000000000001 /* Stelrim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stelrim.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		P20000010000000000000001 /* StelrimTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StelrimTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -140,7 +132,6 @@
 				G10000070000000000000001 /* Captions */,
 				G10000040000000000000001 /* Capture */,
 				G10000090000000000000001 /* NetworkCamera */,
-				G10000080000000000000001 /* Search */,
 				G10000030000000000000001 /* Views */,
 				B10000100000000000000001 /* Assets.xcassets */,
 				B10000080000000000000001 /* Info.plist */,
@@ -173,16 +164,6 @@
 			path = Captions;
 			sourceTree = "<group>";
 		};
-		G10000080000000000000001 /* Search */ = {
-			isa = PBXGroup;
-			children = (
-				B10000270000000000000001 /* ShortsLibraryModels.swift */,
-				B10000280000000000000001 /* BooleanSearchEngine.swift */,
-				B10000290000000000000001 /* ShortsLibraryStore.swift */,
-			);
-			path = Search;
-			sourceTree = "<group>";
-		};
 		G10000090000000000000001 /* NetworkCamera */ = {
 			isa = PBXGroup;
 			children = (
@@ -207,6 +188,7 @@
 				B10000110000000000000001 /* VideoRecordingSettings.swift */,
 				B10000120000000000000001 /* CameraDiscoveryService.swift */,
 				B10000130000000000000001 /* VerticalCaptureController.swift */,
+				B10000340000000000000001 /* SaveDestinationManager.swift */,
 			);
 			path = Capture;
 			sourceTree = "<group>";
@@ -229,7 +211,6 @@
 				B10000060000000000000001 /* HelpDocumentSheet.swift */,
 				B10000140000000000000001 /* CameraPreviewView.swift */,
 				B10000200000000000000001 /* AIKeysManagementView.swift */,
-				B10000300000000000000001 /* LibrarySearchView.swift */,
 				B10000330000000000000001 /* NetworkCamerasView.swift */,
 			);
 			path = Views;
@@ -244,7 +225,6 @@
 				B20000040000000000000001 /* AIKeyManagerTests.swift */,
 				B20000050000000000000001 /* CaptionWaterfallTests.swift */,
 				B20000060000000000000001 /* CaptionBurnerTests.swift */,
-				B20000070000000000000001 /* BooleanSearchTests.swift */,
 				B20000080000000000000001 /* NetworkCameraTests.swift */,
 			);
 			path = StelrimTests;
@@ -373,13 +353,10 @@
 				A10000220000000000000001 /* CaptionGenerationController.swift in Sources */,
 				A10000230000000000000001 /* CaptionAppearance.swift in Sources */,
 				A10000240000000000000001 /* CaptionVideoBurner.swift in Sources */,
-				A10000250000000000000001 /* ShortsLibraryModels.swift in Sources */,
-				A10000260000000000000001 /* BooleanSearchEngine.swift in Sources */,
-				A10000270000000000000001 /* ShortsLibraryStore.swift in Sources */,
-				A10000280000000000000001 /* LibrarySearchView.swift in Sources */,
 				A10000290000000000000001 /* NetworkCameraModels.swift in Sources */,
 				A10000300000000000000001 /* NetworkCameraStore.swift in Sources */,
 				A10000310000000000000001 /* NetworkCamerasView.swift in Sources */,
+				A10000320000000000000001 /* SaveDestinationManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -393,7 +370,6 @@
 				A20000040000000000000001 /* AIKeyManagerTests.swift in Sources */,
 				A20000050000000000000001 /* CaptionWaterfallTests.swift in Sources */,
 				A20000060000000000000001 /* CaptionBurnerTests.swift in Sources */,
-				A20000070000000000000001 /* BooleanSearchTests.swift in Sources */,
 				A20000080000000000000001 /* NetworkCameraTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

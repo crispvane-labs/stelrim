@@ -67,4 +67,37 @@ final class AIKeyManagerTests: XCTestCase {
         XCTAssertFalse(manager.hasConsent(for: .gemini))
         XCTAssertTrue(manager.orderedEligibleEntries().isEmpty)
     }
+
+    func testFreeKeysAlwaysPrioritizedBeforePaidKeysTopDown() {
+        let (manager, _, defaults, suiteName) = makeIsolatedManager()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let paid1 = manager.addEmptyKeyRow(provider: .openAI, tier: .paid)
+        let free1 = manager.addEmptyKeyRow(provider: .gemini, tier: .free)
+        let paid2 = manager.addEmptyKeyRow(provider: .groq, tier: .paid)
+        let free2 = manager.addEmptyKeyRow(provider: .groq, tier: .free)
+
+        manager.saveAPIKey("paid-1", for: paid1.id)
+        manager.saveAPIKey("free-1", for: free1.id)
+        manager.saveAPIKey("paid-2", for: paid2.id)
+        manager.saveAPIKey("free-2", for: free2.id)
+
+        manager.grantConsent(for: .openAI)
+        manager.grantConsent(for: .gemini)
+        manager.grantConsent(for: .groq)
+
+        // Even though paid1 is above free1 in the UI list, Free keys ALWAYS run first (top-down), then Paid keys (top-down).
+        XCTAssertEqual(
+            manager.orderedEligibleEntries().map(\.id),
+            [free1.id, free2.id, paid1.id, paid2.id]
+        )
+
+        // Delete all free keys -> Paid keys run top-down.
+        manager.deleteEntry(id: free1.id)
+        manager.deleteEntry(id: free2.id)
+        XCTAssertEqual(
+            manager.orderedEligibleEntries().map(\.id),
+            [paid1.id, paid2.id]
+        )
+    }
 }

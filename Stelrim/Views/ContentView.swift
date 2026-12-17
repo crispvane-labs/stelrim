@@ -1,16 +1,18 @@
+import AppKit
 import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var themeManager: AppThemeManager
     @ObservedObject var aiKeyManager: AIKeyChainManager
-    @ObservedObject var libraryStore: ShortsLibraryStore
     @Binding var selectedHelpTopic: HelpTopic?
     @Binding var isShowingAIKeysSheet: Bool
-    @Binding var isShowingLibrarySearchSheet: Bool
+
     @StateObject private var captureController = VerticalCaptureController()
     @StateObject private var captionController = CaptionGenerationController()
     @StateObject private var networkCameraStore = NetworkCameraStore()
     @State private var isShowingNetworkCamerasSheet = false
+    @State private var isHoveringCaptionBox = false
+    @State private var dragStartPosition: CaptionNormalizedPosition?
 
     private var formattedElapsed: String {
         let total = Int(captureController.elapsedSeconds)
@@ -24,120 +26,242 @@ struct ContentView: View {
     }
 
     var body: some View {
-        HStack(spacing: 24) {
-            // Strict 9:16 Vertical YouTube Shorts Stage
-            ZStack {
-                if let activeNetCam = networkCameraStore.activeCamera {
-                    NetworkCameraStageView(
-                        source: activeNetCam,
-                        onReturnToNativeCamera: {
-                            networkCameraStore.activeNetworkCameraID = nil
-                        }
-                    )
-                } else if captureController.discoveryService.authorizationState == .authorized {
-                    CameraPreviewView(session: captureController.session)
-                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                } else {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(Color.black.opacity(0.9))
-                        .overlay(
-                            VStack(spacing: 12) {
-                                Image(systemName: "video.slash.fill")
-                                    .font(.system(size: 34))
-                                    .foregroundStyle(.white)
-                                Text("Camera Preview Unavailable")
-                                    .font(.headline)
-                                    .foregroundStyle(.white)
-                                Text("Grant macOS Camera permission to preview and record 9:16 vertical Shorts.")
-                                    .font(.caption)
-                                    .multilineTextAlignment(.center)
-                                    .foregroundStyle(.white.opacity(0.75))
-                                    .padding(.horizontal, 16)
-                                Button("Open Camera Privacy Settings") {
-                                    captureController.openSystemCameraPrivacySettings()
-                                }
-                                .buttonStyle(.borderedProminent)
+        HStack(alignment: .top, spacing: 24) {
+            // MARK: - Left Column: Live 9:16 Camera Feed + Recording Action Bar Below
+            VStack(spacing: 12) {
+                ZStack {
+                    if let activeNetCam = networkCameraStore.activeCamera {
+                        NetworkCameraStageView(
+                            source: activeNetCam,
+                            onReturnToNativeCamera: {
+                                networkCameraStore.activeNetworkCameraID = nil
                             }
                         )
-                }
-
-                // Optional YouTube Shorts Mobile Safe-Zone Overlay
-                if captureController.showSafeZoneGuides {
-                    GeometryReader { geo in
-                        ZStack(alignment: .bottomLeading) {
-                            // Bottom 18% Shorts title/channel UI zone
-                            Rectangle()
-                                .fill(Color.yellow.opacity(0.14))
-                                .frame(height: geo.size.height * 0.18)
-                                .overlay(alignment: .top) {
-                                    Text("Shorts Mobile UI Overlay Zone (Keep Captions Above)")
-                                        .font(.system(size: 9, weight: .semibold))
-                                        .foregroundStyle(.yellow)
-                                        .padding(.top, 4)
+                    } else if captureController.discoveryService.authorizationState == .authorized {
+                        CameraPreviewView(session: captureController.session)
+                            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    } else {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(Color.black.opacity(0.9))
+                            .overlay(
+                                VStack(spacing: 12) {
+                                    Image(systemName: "video.slash.fill")
+                                        .font(.system(size: 34))
+                                        .foregroundStyle(.white)
+                                    Text("Camera Preview Unavailable")
+                                        .font(.headline)
+                                        .foregroundStyle(.white)
+                                    Text("Grant macOS Camera permission to preview and record 9:16 vertical Shorts.")
+                                        .font(.caption)
+                                        .multilineTextAlignment(.center)
+                                        .foregroundStyle(.white.opacity(0.75))
+                                        .padding(.horizontal, 16)
+                                    Button("Open Camera Privacy Settings") {
+                                        captureController.openSystemCameraPrivacySettings()
+                                    }
+                                    .buttonStyle(.borderedProminent)
                                 }
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                        .allowsHitTesting(false)
+                            )
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                }
 
-                // Live 4-Rounded-Corner Caption Preview Pill (Positioned in YouTube Shorts Safe Zone)
-                GeometryReader { geo in
-                    let previewText = captionController.result?.segments.first?.text ?? "Rounded Shorts caption preview"
-                    VStack {
-                        Spacer()
-                        HStack {
-                            Spacer(minLength: geo.size.width * 0.06)
-                            Text(previewText)
-                                .font(.system(size: max(11, geo.size.width * 0.044), weight: .bold))
-                                .multilineTextAlignment(.center)
-                                .lineLimit(2)
-                                .foregroundStyle(captionController.selectedColorScheme.swiftUIForeground)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .fill(captionController.selectedColorScheme.swiftUIBackground)
-                                )
-                            Spacer(minLength: geo.size.width * 0.15)
+                    // Optional YouTube Shorts Mobile Safe-Zone Overlay
+                    if captureController.showSafeZoneGuides {
+                        GeometryReader { geo in
+                            ZStack(alignment: .bottomLeading) {
+                                Rectangle()
+                                    .fill(Color.yellow.opacity(0.14))
+                                    .frame(height: geo.size.height * 0.18)
+                                    .overlay(alignment: .top) {
+                                        Text("Shorts Mobile UI Overlay Zone (Keep Captions Above)")
+                                            .font(.system(size: 9, weight: .semibold))
+                                            .foregroundStyle(.yellow)
+                                            .padding(.top, 4)
+                                    }
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                            .allowsHitTesting(false)
                         }
-                        .padding(.bottom, geo.size.height * 0.20)
+                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     }
-                    .allowsHitTesting(false)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
 
-                // Live Recording Badge & Timer
+                    // Draggable 4-Rounded-Corner Caption Box with Hover Red Cross (x) to Hide
+                    if captionController.captionsEnabled {
+                        GeometryReader { geo in
+                            let previewText = captionController.result?.segments.first?.text ?? "Rounded Shorts caption preview"
+                            let posX = geo.size.width * CGFloat(captionController.captionPosition.x)
+                            let posY = geo.size.height * CGFloat(captionController.captionPosition.y)
+
+                            ZStack(alignment: .topTrailing) {
+                                Text(previewText)
+                                    .font(.system(size: max(11, geo.size.width * 0.044), weight: .bold))
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(3)
+                                    .foregroundStyle(captionController.selectedColorScheme.swiftUIForeground)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 8)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .fill(captionController.selectedColorScheme.swiftUIBackground)
+                                            .shadow(color: Color.black.opacity(0.25), radius: 4, y: 2)
+                                    )
+                                    .frame(maxWidth: geo.size.width * 0.82)
+
+                                if isHoveringCaptionBox {
+                                    Button {
+                                        isHoveringCaptionBox = false
+                                        captionController.captionsEnabled = false
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .font(.system(size: 16, weight: .bold))
+                                            .foregroundStyle(.white, .red)
+                                            .shadow(radius: 2)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .offset(x: 7, y: -7)
+                                    .help("Hide captions and turn off Captions setting")
+                                    .accessibilityLabel("Hide caption box")
+                                }
+                            }
+                            .position(x: posX, y: posY)
+                            .onHover { hovering in
+                                isHoveringCaptionBox = hovering
+                            }
+                            .gesture(
+                                DragGesture(coordinateSpace: .local)
+                                    .onChanged { value in
+                                        let base = dragStartPosition ?? captionController.captionPosition
+                                        if dragStartPosition == nil {
+                                            dragStartPosition = base
+                                        }
+                                        let newX = Double(base.x) + Double(value.translation.width / max(1, geo.size.width))
+                                        let newY = Double(base.y) + Double(value.translation.height / max(1, geo.size.height))
+                                        captionController.captionPosition = CaptionNormalizedPosition(x: newX, y: newY)
+                                    }
+                                    .onEnded { _ in
+                                        dragStartPosition = nil
+                                    }
+                            )
+                            .accessibilityLabel("Draggable caption preview box")
+                            .accessibilityHint("Drag to move captions anywhere on screen, or hover and click the red cross to hide captions")
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    }
+
+                    // Live Recording / Paused Badge & Timer
+                    if captureController.isRecording {
+                        VStack {
+                            HStack(spacing: 6) {
+                                Circle()
+                                    .fill(captureController.isPaused ? Color.orange : Color.red)
+                                    .frame(width: 10, height: 10)
+                                Text(captureController.isPaused ? "PAUSED • \(formattedElapsed)" : "\(formattedElapsed) / 03:00")
+                                    .font(.system(.caption, design: .monospaced).bold())
+                                    .foregroundStyle(.white)
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(Color.black.opacity(0.75), in: Capsule())
+                            .padding(.top, 12)
+                            Spacer()
+                        }
+                    }
+                }
+                .aspectRatio(9.0 / 16.0, contentMode: .fit)
+                .frame(minHeight: 460)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(
+                            captureController.isRecording ? (captureController.isPaused ? Color.orange : Color.red) : Color.secondary.opacity(0.35),
+                            lineWidth: captureController.isRecording ? 2.5 : 1
+                        )
+                )
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("9 by 16 vertical video preview stage")
+
+                // Recording Action Controls Positioned Directly Below Left Live Camera Feed
                 if captureController.isRecording {
-                    VStack {
-                        HStack(spacing: 6) {
-                            Circle()
-                                .fill(Color.red)
-                                .frame(width: 10, height: 10)
-                            Text("\(formattedElapsed) / 03:00")
-                                .font(.system(.caption, design: .monospaced).bold())
-                                .foregroundStyle(.white)
+                    HStack(spacing: 10) {
+                        // Button 1: Pause / Resume (White background, Black text)
+                        Button {
+                            captureController.togglePauseRecording()
+                        } label: {
+                            Label(
+                                captureController.isPaused ? "Resume" : "Pause",
+                                systemImage: captureController.isPaused ? "play.fill" : "pause.fill"
+                            )
+                            .font(.headline)
+                            .foregroundStyle(Color.black)
+                            .frame(maxWidth: .infinity, minHeight: 38)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .strokeBorder(Color.black.opacity(0.25), lineWidth: 1)
+                            )
                         }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Color.black.opacity(0.75), in: Capsule())
-                        .padding(.top, 12)
-                        Spacer()
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(captureController.isPaused ? "Resume recording" : "Pause recording")
+
+                        // Button 2: Stop (Black background, White text)
+                        Button {
+                            Task {
+                                await captureController.stopRecordingAndSave()
+                            }
+                        } label: {
+                            Label("Stop", systemImage: "stop.fill")
+                                .font(.headline)
+                                .foregroundStyle(Color.white)
+                                .frame(maxWidth: .infinity, minHeight: 38)
+                                .background(Color.black, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Stop and save recording")
+                    }
+
+                    Text(durationStatus.statusLabel)
+                        .font(.caption.bold())
+                        .foregroundStyle(durationStatus == .exceedsShortsLimit ? .orange : .secondary)
+                } else {
+                    Button {
+                        captureController.startRecording()
+                    } label: {
+                        Label("Start 9:16 Recording", systemImage: "record.circle")
+                            .font(.headline)
+                            .foregroundStyle(Color.white)
+                            .frame(maxWidth: .infinity, minHeight: 38)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(Color(red: 0.86, green: 0.27, blue: 0.27))
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(captureController.discoveryService.authorizationState != .authorized || captureController.discoveryService.cameras.isEmpty)
+                    .opacity((captureController.discoveryService.authorizationState != .authorized || captureController.discoveryService.cameras.isEmpty) ? 0.5 : 1.0)
+                    .accessibilityHint("Starts recording a 9 by 16 vertical MP4 video locally")
+                }
+
+                VStack(spacing: 4) {
+                    Text(captureController.statusMessage)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+
+                    if let error = captureController.errorMessage {
+                        Text(error)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                            .multilineTextAlignment(.center)
                     }
                 }
             }
-            .aspectRatio(9.0 / 16.0, contentMode: .fit)
-            .frame(minHeight: 460)
-            .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(captureController.isRecording ? Color.red : Color.secondary.opacity(0.35), lineWidth: captureController.isRecording ? 2.5 : 1)
-            )
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("9 by 16 vertical video preview stage")
+            .frame(minWidth: 280, maxWidth: 340)
 
-            // Controls Sidebar
-            ScrollView {
+            // MARK: - Right Column: Always-Visible Scrollbar Settings & Controls Sidebar
+            ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Stelrim")
@@ -149,14 +273,15 @@ struct ContentView: View {
 
                     Divider()
 
-                    // Camera Picker
-                    VStack(alignment: .leading, spacing: 6) {
+                    // Camera Source & macOS Video Effects
+                    VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("Camera Source")
                                 .font(.headline)
                             Spacer()
                             Button {
                                 captureController.discoveryService.refreshCameras()
+                                captureController.refreshSystemEffectsSnapshot()
                             } label: {
                                 Image(systemName: "arrow.clockwise")
                             }
@@ -182,24 +307,39 @@ struct ContentView: View {
                             .disabled(captureController.isRecording)
                         }
 
-                        Button {
-                            isShowingNetworkCamerasSheet = true
-                        } label: {
-                            Label(
-                                networkCameraStore.cameras.isEmpty
-                                    ? "Network / Ring Bridge Cameras…"
-                                    : "Network / Ring Bridge Cameras (\(networkCameraStore.cameras.count))",
-                                systemImage: "network"
-                            )
-                            .frame(maxWidth: .infinity, minHeight: 24)
+                        HStack(spacing: 8) {
+                            Button {
+                                captureController.openSystemVideoEffectsPicker()
+                            } label: {
+                                Label("macOS Video Effects…", systemImage: "camera.filters")
+                                    .frame(maxWidth: .infinity, minHeight: 24)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .help("Open macOS Control Center Video Effects (Centre Stage, Portrait, Studio Light, Edge Light, Reactions, Background)")
+
+                            Button {
+                                isShowingNetworkCamerasSheet = true
+                            } label: {
+                                Label(
+                                    networkCameraStore.cameras.isEmpty ? "Network Cam…" : "Network (\(networkCameraStore.cameras.count))",
+                                    systemImage: "network"
+                                )
+                                .frame(minHeight: 24)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .disabled(captureController.isRecording)
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .disabled(captureController.isRecording)
-                        .accessibilityHint("Configure local RTSP or HLS network camera streams such as Homebridge or Scrypted Ring bridges")
+
+                        Text("Active Effects: Centre Stage \(captureController.systemEffects.centerStageEnabled ? "On" : "Off") • Portrait \(captureController.systemEffects.portraitEnabled ? "On" : "Off") • Studio Light \(captureController.systemEffects.studioLightEnabled ? "On" : "Off") • Reactions \(captureController.systemEffects.reactionsEnabled ? "On" : "Off") • Background \(captureController.systemEffects.backgroundReplacementEnabled ? "On" : "Off")")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
 
-                    // Microphone Source & Live VU Meter
+                    Divider()
+
+                    // Microphone Source, Mic Mode, Mute & Captions Checkboxes
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("Microphone Source")
@@ -207,6 +347,7 @@ struct ContentView: View {
                             Spacer()
                             Button {
                                 captureController.microphoneDiscoveryService.refreshMicrophones()
+                                captureController.refreshSystemEffectsSnapshot()
                             } label: {
                                 Image(systemName: "arrow.clockwise")
                             }
@@ -243,6 +384,19 @@ struct ContentView: View {
                             .labelsHidden()
                             .disabled(captureController.isRecording)
 
+                            // macOS Mic Mode Selector (Voice Isolation / Standard / Wide Spectrum)
+                            HStack {
+                                Label("Mic Mode: \(captureController.systemEffects.activeMicModeName)", systemImage: "waveform.and.mic")
+                                    .font(.caption.bold())
+                                Spacer()
+                                Button("Select Mic Mode…") {
+                                    captureController.openSystemMicModePicker()
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                                .help("Choose Voice Isolation, Standard, or Wide Spectrum in macOS Mic Mode")
+                            }
+
                             // Live VU Meter
                             HStack(spacing: 8) {
                                 Image(systemName: captureController.audioSettings.isMuted ? "mic.slash.fill" : "mic.fill")
@@ -264,11 +418,71 @@ struct ContentView: View {
                                 .font(.callout)
                                 .disabled(captureController.isRecording)
                         }
+
+                        // Captions Toggle Checkbox Positioned Directly Below Mute Microphone
+                        HStack(alignment: .center, spacing: 6) {
+                            Toggle("Captions", isOn: $captionController.captionsEnabled)
+                                .font(.callout)
+                            Image(systemName: "info.circle")
+                                .foregroundStyle(.secondary)
+                                .help("Show draggable rounded captions on the video preview and include captions when burning MP4 exports. Hover over the caption box and click the red cross to hide it.")
+                            Text("(Show/hide draggable captions)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
 
                     Divider()
 
-                    // Resolution, Frame Rate & Codec
+                    // Save Folder Selector (Default: Documents/Stelrim; supports iCloud, Google Drive, Dropbox, OneDrive)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Save Recordings Folder")
+                            .font(.headline)
+
+                        HStack(spacing: 8) {
+                            Image(systemName: "folder.fill")
+                                .foregroundStyle(Color.accentColor)
+                            Text(captureController.saveDestinationManager.displayFolderName)
+                                .font(.callout)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Spacer()
+                            Button("Choose Folder…") {
+                                captureController.saveDestinationManager.chooseSaveFolder()
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .disabled(captureController.isRecording)
+                        }
+
+                        HStack(spacing: 8) {
+                            if captureController.saveDestinationManager.isCustomFolder {
+                                Button("Reset to Documents/Stelrim") {
+                                    captureController.saveDestinationManager.resetToDefaultDocumentsFolder()
+                                }
+                                .buttonStyle(.borderless)
+                                .font(.caption)
+                                .disabled(captureController.isRecording)
+                            }
+                            if let lastURL = captureController.lastSavedVideoURL {
+                                Button("Reveal Last Video in Finder") {
+                                    captureController.saveDestinationManager.revealInFinder(lastURL)
+                                }
+                                .buttonStyle(.borderless)
+                                .font(.caption)
+                            }
+                        }
+
+                        if let saveError = captureController.saveDestinationManager.lastErrorMessage {
+                            Text(saveError)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                        }
+                    }
+
+                    Divider()
+
+                    // Output Format (9:16 MP4)
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Output Format (9:16 MP4)")
                             .font(.headline)
@@ -301,51 +515,7 @@ struct ContentView: View {
 
                     Divider()
 
-                    // Record / Stop Primary CTA
-                    VStack(alignment: .leading, spacing: 8) {
-                        if captureController.isRecording {
-                            Button(role: .destructive) {
-                                Task {
-                                    await captureController.stopRecordingAndPromptSave()
-                                }
-                            } label: {
-                                Label("Stop & Save MP4 (\(formattedElapsed))", systemImage: "stop.circle.fill")
-                                    .frame(maxWidth: .infinity, minHeight: 32)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.red)
-                            .accessibilityHint("Stops recording and opens the Save dialog for your vertical MP4 file")
-
-                            Text(durationStatus.statusLabel)
-                                .font(.caption.bold())
-                                .foregroundStyle(durationStatus == .exceedsShortsLimit ? .orange : .secondary)
-                        } else {
-                            Button {
-                                captureController.startRecording()
-                            } label: {
-                                Label("Start 9:16 Recording", systemImage: "record.circle")
-                                    .frame(maxWidth: .infinity, minHeight: 32)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(captureController.discoveryService.authorizationState != .authorized || captureController.discoveryService.cameras.isEmpty)
-                            .accessibilityHint("Starts recording a 9 by 16 vertical MP4 video locally on your Mac")
-                        }
-
-                        Text(captureController.statusMessage)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-
-                        if let error = captureController.errorMessage {
-                            Text(error)
-                                .font(.caption)
-                                .foregroundStyle(.red)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-
-                    Divider()
-
-                    // Feature 4: Multilingual Audio-Only AI Captions & Waterfall Fallback
+                    // AI Captions (Audio-Only) & BYOK Key Manager
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("AI Captions (Audio-Only)")
@@ -374,7 +544,6 @@ struct ContentView: View {
                         }
                         .pickerStyle(.segmented)
                         .disabled(captionController.isBurning)
-                        .accessibilityLabel("Caption colour scheme: Light Mode white background with black text, or Dark Mode black background with white text")
 
                         HStack(spacing: 8) {
                             Button {
@@ -408,7 +577,7 @@ struct ContentView: View {
                             }
                         }
 
-                        if captionController.result != nil {
+                        if captionController.result != nil && captionController.captionsEnabled {
                             Button {
                                 Task {
                                     await captionController.burnCaptionsAndPromptSave(
@@ -425,8 +594,18 @@ struct ContentView: View {
                             .buttonStyle(.borderedProminent)
                             .tint(.indigo)
                             .disabled(captionController.isBurning || captionController.isGenerating || captureController.isRecording)
-                            .accessibilityHint("Burns 4-rounded-corner captions in the selected Light or Dark colour scheme onto your 9 by 16 MP4")
                         }
+
+                        Button {
+                            isShowingAIKeysSheet = true
+                        } label: {
+                            Label(
+                                "AI API Keys (\(aiKeyManager.orderedEligibleEntries().count) ready / \(aiKeyManager.entries.count) total)",
+                                systemImage: "key.fill"
+                            )
+                            .frame(maxWidth: .infinity, minHeight: 26)
+                        }
+                        .buttonStyle(.bordered)
 
                         Text(captionController.statusMessage)
                             .font(.caption)
@@ -463,65 +642,23 @@ struct ContentView: View {
                             }
                         }
                     }
-
-                    Divider()
-
-                    // AI API Keys, Library Search, Appearance & Privacy Quick Actions
-                    VStack(alignment: .leading, spacing: 8) {
-                        Button {
-                            isShowingLibrarySearchSheet = true
-                        } label: {
-                            Label(
-                                "Search Local Shorts (\(libraryStore.items.count))",
-                                systemImage: "magnifyingglass"
-                            )
-                            .frame(maxWidth: .infinity, minHeight: 26)
-                        }
-                        .buttonStyle(.bordered)
-                        .accessibilityHint("Opens Boolean and operator search for your locally recorded Shorts and captions")
-
-                        Button {
-                            isShowingAIKeysSheet = true
-                        } label: {
-                            Label(
-                                "AI API Keys (\(aiKeyManager.orderedEligibleEntries().count) ready / \(aiKeyManager.entries.count) total)",
-                                systemImage: "key.fill"
-                            )
-                            .frame(maxWidth: .infinity, minHeight: 26)
-                        }
-                        .buttonStyle(.bordered)
-                        .accessibilityHint("Opens the ordered Keychain AI API key manager and consent controls")
-
-                        HStack {
-                            Button {
-                                themeManager.toggleLightDarkMode()
-                            } label: {
-                                Label(themeManager.preference == .dark ? "Light Mode" : "Dark Mode", systemImage: "circle.lefthalf.filled")
-                                    .frame(minHeight: 24)
-                            }
-                            .buttonStyle(.bordered)
-
-                            Button {
-                                selectedHelpTopic = .privacyAndSecurity
-                            } label: {
-                                Label("Privacy", systemImage: "lock.shield")
-                                    .frame(minHeight: 24)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
                 }
-                .padding(.trailing, 4)
+                .padding(.trailing, 14)
+                .padding(.bottom, 12)
             }
-            .frame(minWidth: 320, maxWidth: 380)
+            .scrollIndicators(.visible)
+            .frame(minWidth: 360, maxWidth: 420)
         }
         .padding(24)
-        .frame(minWidth: 740, minHeight: 560)
+        .frame(minWidth: 760, minHeight: 620)
         .task {
             await captureController.bootstrapCameraSession()
         }
         .onChange(of: captureController.settings.frameRate) { _, _ in
             captureController.reapplyFrameRate()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            captureController.refreshSystemEffectsSnapshot()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
             captureController.teardownOnTermination()
@@ -529,25 +666,6 @@ struct ContentView: View {
         .sheet(isPresented: $isShowingNetworkCamerasSheet) {
             NetworkCamerasView(store: networkCameraStore)
                 .preferredColorScheme(themeManager.preference.colorScheme)
-        }
-        .onChange(of: captureController.lastSavedVideoURL) { _, newURL in
-            if let url = newURL {
-                libraryStore.recordSavedShort(
-                    fileName: url.lastPathComponent,
-                    settings: captureController.settings
-                )
-            }
-        }
-        .onChange(of: captionController.result) { _, newResult in
-            if let result = newResult,
-               let sourceURL = captionController.lastSourceVideoURL ?? captureController.lastSavedVideoURL {
-                libraryStore.updateCaptions(
-                    forFileName: sourceURL.lastPathComponent,
-                    languageCode: captionController.selectedLanguage.rawValue,
-                    captionTheme: captionController.selectedColorScheme,
-                    segments: result.segments
-                )
-            }
         }
     }
 }

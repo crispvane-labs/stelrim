@@ -4,8 +4,28 @@ import UniformTypeIdentifiers
 
 @MainActor
 public final class CaptionGenerationController: ObservableObject {
-    @Published public var selectedLanguage: CaptionLanguageOption = .autoDetect
-    @Published public var selectedColorScheme: CaptionColorScheme = .dark
+    public static let captionsEnabledKey = "stelrim.captions.enabled.v1"
+    public static let languageStorageKey = "stelrim.captions.language.v1"
+    public static let colorSchemeStorageKey = "stelrim.captions.colorScheme.v1"
+    public static let positionXStorageKey = "stelrim.captions.posX.v1"
+    public static let positionYStorageKey = "stelrim.captions.posY.v1"
+
+    @Published public var captionsEnabled: Bool {
+        didSet { userDefaults.set(captionsEnabled, forKey: Self.captionsEnabledKey) }
+    }
+    @Published public var selectedLanguage: CaptionLanguageOption {
+        didSet { userDefaults.set(selectedLanguage.rawValue, forKey: Self.languageStorageKey) }
+    }
+    @Published public var selectedColorScheme: CaptionColorScheme {
+        didSet { userDefaults.set(selectedColorScheme.rawValue, forKey: Self.colorSchemeStorageKey) }
+    }
+    @Published public var captionPosition: CaptionNormalizedPosition {
+        didSet {
+            userDefaults.set(captionPosition.x, forKey: Self.positionXStorageKey)
+            userDefaults.set(captionPosition.y, forKey: Self.positionYStorageKey)
+        }
+    }
+
     @Published public private(set) var isGenerating: Bool = false
     @Published public private(set) var isBurning: Bool = false
     @Published public private(set) var result: CaptionGenerationResult?
@@ -14,9 +34,44 @@ public final class CaptionGenerationController: ObservableObject {
     @Published public private(set) var errorMessage: String?
 
     private let engine: CaptionWaterfallEngine
+    private let userDefaults: UserDefaults
 
-    public init(engine: CaptionWaterfallEngine = CaptionWaterfallEngine()) {
+    public init(
+        engine: CaptionWaterfallEngine = CaptionWaterfallEngine(),
+        userDefaults: UserDefaults = .standard
+    ) {
         self.engine = engine
+        self.userDefaults = userDefaults
+
+        if userDefaults.object(forKey: Self.captionsEnabledKey) != nil {
+            self.captionsEnabled = userDefaults.bool(forKey: Self.captionsEnabledKey)
+        } else {
+            self.captionsEnabled = true
+        }
+
+        if let rawLang = userDefaults.string(forKey: Self.languageStorageKey),
+           let storedLang = CaptionLanguageOption(rawValue: rawLang) {
+            self.selectedLanguage = storedLang
+        } else {
+            self.selectedLanguage = .autoDetect
+        }
+
+        if let rawScheme = userDefaults.string(forKey: Self.colorSchemeStorageKey),
+           let storedScheme = CaptionColorScheme(rawValue: rawScheme) {
+            self.selectedColorScheme = storedScheme
+        } else {
+            self.selectedColorScheme = .dark
+        }
+
+        if userDefaults.object(forKey: Self.positionXStorageKey) != nil,
+           userDefaults.object(forKey: Self.positionYStorageKey) != nil {
+            self.captionPosition = CaptionNormalizedPosition(
+                x: userDefaults.double(forKey: Self.positionXStorageKey),
+                y: userDefaults.double(forKey: Self.positionYStorageKey)
+            )
+        } else {
+            self.captionPosition = .default
+        }
     }
 
     public func generateCaptions(
@@ -46,7 +101,7 @@ public final class CaptionGenerationController: ObservableObject {
 
         do {
             let extracted = try await AudioTrackExtractor.extractAudioOnlyData(from: videoURL)
-            statusMessage = "Transcribing audio via top-priority AI key…"
+            statusMessage = "Transcribing audio (Free keys first, then Paid fallback)…"
 
             let generationResult = try await engine.generateCaptions(
                 audioData: extracted.data,
@@ -99,6 +154,10 @@ public final class CaptionGenerationController: ObservableObject {
 
     public func burnCaptionsAndPromptSave(fallbackVideoURL: URL?) async {
         guard !isBurning, !isGenerating else { return }
+        guard captionsEnabled else {
+            errorMessage = "Enable the Captions checkbox first to burn captions onto the video."
+            return
+        }
         guard let result, !result.segments.isEmpty else {
             errorMessage = CaptionBurnError.noSegmentsToBurn.localizedDescription
             return
@@ -129,7 +188,8 @@ public final class CaptionGenerationController: ObservableObject {
                 sourceVideoURL: sourceURL,
                 outputVideoURL: destinationURL,
                 segments: result.segments,
-                colorScheme: selectedColorScheme
+                colorScheme: selectedColorScheme,
+                normalizedPosition: captionPosition
             )
             statusMessage = "Saved captioned Short: \(destinationURL.lastPathComponent)"
         } catch {

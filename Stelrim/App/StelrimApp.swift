@@ -6,11 +6,8 @@ struct StelrimApp: App {
     @NSApplicationDelegateAdaptor(StelrimAppDelegate.self) private var appDelegate
     @StateObject private var themeManager = AppThemeManager()
     @StateObject private var aiKeyManager = AIKeyChainManager()
-    @StateObject private var libraryStore = ShortsLibraryStore()
     @State private var selectedHelpTopic: HelpTopic?
     @State private var isShowingAIKeysSheet = false
-    @State private var isShowingLibrarySearchSheet = false
-    @State private var librarySearchQuery = ""
     @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
@@ -18,10 +15,8 @@ struct StelrimApp: App {
             ContentView(
                 themeManager: themeManager,
                 aiKeyManager: aiKeyManager,
-                libraryStore: libraryStore,
                 selectedHelpTopic: $selectedHelpTopic,
-                isShowingAIKeysSheet: $isShowingAIKeysSheet,
-                isShowingLibrarySearchSheet: $isShowingLibrarySearchSheet
+                isShowingAIKeysSheet: $isShowingAIKeysSheet
             )
             .preferredColorScheme(themeManager.preference.colorScheme)
             .onAppear {
@@ -41,26 +36,15 @@ struct StelrimApp: App {
                 AIKeysManagementView(keyManager: aiKeyManager)
                     .preferredColorScheme(themeManager.preference.colorScheme)
             }
-            .sheet(isPresented: $isShowingLibrarySearchSheet) {
-                LibrarySearchView(libraryStore: libraryStore, searchQuery: $librarySearchQuery)
-                    .preferredColorScheme(themeManager.preference.colorScheme)
-            }
         }
         .commands {
-            CommandGroup(after: .textEditing) {
-                Button("Search Local Shorts & Captions…") {
-                    isShowingLibrarySearchSheet = true
-                }
-                .keyboardShortcut("f", modifiers: [.command])
-            }
-
             CommandMenu("Settings") {
                 Button("Manage AI API Keys & Consent…") {
                     isShowingAIKeysSheet = true
                 }
                 .keyboardShortcut("k", modifiers: [.command, .shift])
 
-                Button("Switch Light/Dark modes") {
+                Button("Switch App Light/Dark modes") {
                     themeManager.toggleLightDarkMode()
                 }
                 .keyboardShortcut("d", modifiers: [.command, .shift])
@@ -70,11 +54,7 @@ struct StelrimApp: App {
                 ForEach(MenuBarCoordinator.expectedHelpTopicTitles, id: \.self) { title in
                     if let topic = HelpTopic(rawValue: title) {
                         Button(topic.title) {
-                            if topic == .insertSearchOperator {
-                                isShowingLibrarySearchSheet = true
-                            } else {
-                                selectedHelpTopic = topic
-                            }
+                            selectedHelpTopic = topic
                         }
                     }
                 }

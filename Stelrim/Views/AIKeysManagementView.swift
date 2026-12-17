@@ -11,7 +11,7 @@ struct AIKeysManagementView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("AI Caption API Keys (BYOK)")
                         .font(.title2.bold())
-                    Text("Top key is used first, falling back sequentially downward. Secrets are stored strictly in macOS Keychain.")
+                    Text("Free API keys are always used first (top to bottom), falling back to Paid API keys (top to bottom) if no Free keys exist or all Free keys fail. Secrets are stored strictly in macOS Keychain.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

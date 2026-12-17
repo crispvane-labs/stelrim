@@ -57,4 +57,38 @@ final class CaptionBurnerTests: XCTestCase {
             XCTAssertLessThanOrEqual(extent.maxX, size.width * 0.86)
         }
     }
+
+    @MainActor
+    func testCaptionGenerationControllerPersistsTogglePositionLanguageAndTheme() {
+        let suiteName = "com.crispvanelabs.stelrim.captionprefs.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let controller = CaptionGenerationController(userDefaults: defaults)
+        XCTAssertTrue(controller.captionsEnabled)
+
+        controller.captionsEnabled = false
+        controller.selectedLanguage = .japanese
+        controller.selectedColorScheme = .light
+        controller.captionPosition = CaptionNormalizedPosition(x: 0.35, y: 0.42)
+
+        let reloaded = CaptionGenerationController(userDefaults: defaults)
+        XCTAssertFalse(reloaded.captionsEnabled)
+        XCTAssertEqual(reloaded.selectedLanguage, .japanese)
+        XCTAssertEqual(reloaded.selectedColorScheme, .light)
+        XCTAssertEqual(reloaded.captionPosition.x, 0.35, accuracy: 0.0001)
+        XCTAssertEqual(reloaded.captionPosition.y, 0.42, accuracy: 0.0001)
+    }
+
+    @MainActor
+    func testSaveDestinationManagerDefaultsToDocumentsStelrim() {
+        let suiteName = "com.crispvanelabs.stelrim.savedest.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let manager = SaveDestinationManager(userDefaults: defaults)
+        XCTAssertEqual(manager.displayFolderName, "Documents/Stelrim")
+        XCTAssertFalse(manager.isCustomFolder)
+        XCTAssertTrue(SaveDestinationManager.defaultDocumentsStelrimURL().path.hasSuffix("/Documents/Stelrim"))
+    }
 }

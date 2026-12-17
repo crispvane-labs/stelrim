@@ -29,7 +29,8 @@ public enum CaptionPillRenderer {
     public static func makeOverlayImage(
         text: String,
         canvasSize: CGSize,
-        colorScheme: CaptionColorScheme
+        colorScheme: CaptionColorScheme,
+        normalizedPosition: CaptionNormalizedPosition = .default
     ) -> CIImage? {
         let cleanText = CaptionSanitizer.sanitizeText(text)
         guard !cleanText.isEmpty, canvasSize.width > 0, canvasSize.height > 0 else { return nil }
@@ -104,11 +105,16 @@ public enum CaptionPillRenderer {
 
         guard let cgImage = context.makeImage() else { return nil }
 
-        // Position pill inside YouTube Shorts safe zone (CoreImage origin is bottom-left).
-        let originX = layout.leftMargin + ((layout.maxPillWidth - pillRect.width) / 2.0)
-        let originY = layout.bottomMargin
+        // Position pill at the user's chosen normalized position (converting top-down y to CoreImage bottom-up y)
+        // while clamping cleanly inside the canvas bounds so captions never clip off-frame.
+        let centerX = canvasSize.width * CGFloat(normalizedPosition.x)
+        let centerYBottomUp = canvasSize.height * CGFloat(1.0 - normalizedPosition.y)
+        let rawOriginX = centerX - (pillRect.width / 2.0)
+        let rawOriginY = centerYBottomUp - (pillRect.height / 2.0)
+        let clampedX = min(max(layout.leftMargin * 0.5, rawOriginX), max(0, canvasSize.width - pillRect.width - layout.leftMargin * 0.5))
+        let clampedY = min(max(layout.verticalPadding, rawOriginY), max(0, canvasSize.height - pillRect.height - layout.verticalPadding))
         return CIImage(cgImage: cgImage)
-            .transformed(by: CGAffineTransform(translationX: originX.rounded(), y: originY.rounded()))
+            .transformed(by: CGAffineTransform(translationX: clampedX.rounded(), y: clampedY.rounded()))
     }
 }
 
@@ -118,7 +124,8 @@ public enum CaptionVideoBurner {
         sourceVideoURL: URL,
         outputVideoURL: URL,
         segments: [CaptionSegment],
-        colorScheme: CaptionColorScheme
+        colorScheme: CaptionColorScheme,
+        normalizedPosition: CaptionNormalizedPosition = .default
     ) async throws -> URL {
         let sanitizedSegments = CaptionSanitizer.sanitizeSegments(segments)
         guard !sanitizedSegments.isEmpty else {
@@ -142,7 +149,8 @@ public enum CaptionVideoBurner {
             if let overlay = CaptionPillRenderer.makeOverlayImage(
                 text: segment.text,
                 canvasSize: renderSize,
-                colorScheme: colorScheme
+                colorScheme: colorScheme,
+                normalizedPosition: normalizedPosition
             ) {
                 renderedCache[segment.id] = overlay
             }
