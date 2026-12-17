@@ -520,6 +520,12 @@ struct ContentView: View {
         .task {
             await captureController.bootstrapCameraSession()
         }
+        .onChange(of: captureController.settings.frameRate) { _, _ in
+            captureController.reapplyFrameRate()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            captureController.teardownOnTermination()
+        }
         .sheet(isPresented: $isShowingNetworkCamerasSheet) {
             NetworkCamerasView(store: networkCameraStore)
                 .preferredColorScheme(themeManager.preference.colorScheme)

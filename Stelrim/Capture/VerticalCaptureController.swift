@@ -293,6 +293,42 @@ public final class VerticalCaptureController: ObservableObject {
         configureVideoInput(for: cameraID)
     }
 
+    public func reapplyFrameRate() {
+        guard !isRecording, let cameraID = selectedCameraID else { return }
+        let targetFPS = settings.frameRate.rawValue
+        captureQueue.async {
+            guard let device = AVCaptureDevice(uniqueID: cameraID) else { return }
+            try? device.lockForConfiguration()
+            let desiredDuration = CMTime(value: 1, timescale: CMTimeScale(targetFPS))
+            let supportsRate = device.activeFormat.videoSupportedFrameRateRanges.contains { range in
+                Double(targetFPS) >= range.minFrameRate && Double(targetFPS) <= range.maxFrameRate
+            }
+            if supportsRate {
+                device.activeVideoMinFrameDuration = desiredDuration
+                device.activeVideoMaxFrameDuration = desiredDuration
+            }
+            device.unlockForConfiguration()
+        }
+    }
+
+    public func teardownOnTermination() {
+        recordingTimer?.invalidate()
+        recordingTimer = nil
+        isRecording = false
+        let unfinishedWriter = activeWriter
+        activeWriter = nil
+        let session = self.session
+        captureQueue.sync {
+            self.sampleDelegate.activeWriter = nil
+            if session.isRunning {
+                session.stopRunning()
+            }
+        }
+        if let unfinishedWriter {
+            try? FileManager.default.removeItem(at: unfinishedWriter.tempOutputURL)
+        }
+    }
+
     public func selectMicrophone(_ microphoneID: String) {
         guard !isRecording else { return }
         selectedMicrophoneID = microphoneID

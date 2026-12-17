@@ -121,13 +121,23 @@ public enum NetworkStreamValidator {
         return false
     }
 
-    /// Strips any embedded user/password credentials before showing URLs in UI or logs.
-    public static func sanitizedDisplayString(for rawURL: String) -> String {
-        guard var components = URLComponents(string: rawURL) else { return rawURL }
-        if components.user != nil || components.password != nil {
+    public static func extractCredentialsAndSanitize(_ rawURL: String) -> (sanitizedURL: String, credentialPair: String?) {
+        guard var components = URLComponents(string: rawURL) else {
+            return (rawURL, nil)
+        }
+        let user = components.user
+        let password = components.password
+        var pair: String?
+        if user != nil || password != nil {
+            pair = "\(user ?? ""):\(password ?? "")"
             components.user = nil
             components.password = nil
         }
-        return components.string ?? rawURL
+        return (components.string ?? rawURL, pair)
+    }
+
+    /// Strips any embedded user/password credentials before showing URLs in UI or logs.
+    public static func sanitizedDisplayString(for rawURL: String) -> String {
+        extractCredentialsAndSanitize(rawURL).sanitizedURL
     }
 }

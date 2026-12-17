@@ -3,6 +3,7 @@ import AppKit
 @MainActor
 public final class StelrimAppDelegate: NSObject, NSApplicationDelegate {
     public var reopenHandler: (() -> Void)?
+    public var willTerminateHandler: (() -> Void)?
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         DispatchQueue.main.async {
@@ -10,6 +11,10 @@ public final class StelrimAppDelegate: NSObject, NSApplicationDelegate {
                 MenuBarCoordinator.sortTopLevelMenusAlphabetically(in: mainMenu)
             }
         }
+    }
+
+    public func applicationWillTerminate(_ notification: Notification) {
+        willTerminateHandler?()
     }
 
     public func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

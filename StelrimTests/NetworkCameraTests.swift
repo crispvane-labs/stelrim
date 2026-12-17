@@ -44,14 +44,36 @@ final class NetworkCameraTests: XCTestCase {
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
-        let store = NetworkCameraStore(userDefaults: defaults)
+        let store = NetworkCameraStore(userDefaults: defaults, secretStore: InMemorySecretStore())
         let added = try store.addCamera(name: "Front Door Ring", urlString: "http://192.168.1.25:8080/live.m3u8")
         XCTAssertEqual(store.cameras.count, 1)
 
-        let reloaded = NetworkCameraStore(userDefaults: defaults)
+        let reloaded = NetworkCameraStore(userDefaults: defaults, secretStore: InMemorySecretStore())
         XCTAssertEqual(reloaded.cameras.first?.name, "Front Door Ring")
 
         reloaded.deleteCamera(id: added.id)
         XCTAssertTrue(reloaded.cameras.isEmpty)
+    }
+
+    @MainActor
+    func testNetworkCameraStoreSplitsEmbeddedCredentialsIntoKeychainAndPurgesOnDelete() throws {
+        let suiteName = "com.crispvanelabs.stelrim.netcam.keychain.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let secretStore = InMemorySecretStore()
+        let store = NetworkCameraStore(userDefaults: defaults, secretStore: secretStore)
+        let added = try store.addCamera(name: "Secure RTSP", urlString: "rtsp://admin:supersecret@192.168.1.40:554/live")
+
+        // Verify UserDefaults contains zero embedded credentials
+        let rawData = defaults.data(forKey: NetworkCameraStore.storageKey)
+        let rawJSON = rawData.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        XCTAssertFalse(rawJSON.contains("supersecret"))
+        XCTAssertEqual(added.streamURLString, "rtsp://192.168.1.40:554/live")
+
+        // Verify credential stored in Keychain and purged on delete
+        XCTAssertEqual(store.loadStreamCredential(for: added.id), "admin:supersecret")
+        store.deleteCamera(id: added.id)
+        XCTAssertNil(try secretStore.loadSecret(forAccount: NetworkCameraStore.keychainAccount(for: added.id)))
     }
 }

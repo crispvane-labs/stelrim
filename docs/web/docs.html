@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation — Stelrim</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #ffffff; --fg: #111111; --muted: #555555; --card: #f5f5f7; --accent: #e83842; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --fg: #f5f5f7; --muted: #a1a1aa; --card: #181b22; --accent: #ff525c; } }
+    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.65; margin: 0; padding: 2rem 1.25rem; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { display: flex; gap: 1rem; margin-bottom: 2rem; font-size: 0.95rem; }
+    nav a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    section { background: var(--card); padding: 1.25rem 1.5rem; border-radius: 14px; margin-bottom: 1.25rem; }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    ul { padding-left: 1.25rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Stelrim documentation navigation">
+      <a href="/stelrim/docs" aria-current="page">Docs</a>
+      <a href="/stelrim/privacy">Privacy Policy</a>
+      <a href="/stelrim/support">Support</a>
+    </nav>
+    <h1>Stelrim User Documentation</h1>
+
+    <section>
+      <h2>9:16 Vertical Recording Presets</h2>
+      <ul>
+        <li><strong>1080p (1080 &times; 1920, H.264, 30 fps):</strong> Recommended default for YouTube Shorts with Fast Start MP4 and 48 kHz AAC audio.</li>
+        <li><strong>720p (720 &times; 1280, H.264):</strong> Optimized for constrained bandwidth and lower-end hardware.</li>
+        <li><strong>4K UHD (2160 &times; 3840, 30/60 fps, H.264 or HEVC):</strong> High-resolution archival vertical capture on Apple Silicon.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Ordered BYOK Multilingual AI Captions</h2>
+      <p>Add multiple free and paid AI API keys via <strong>+ Add API Key</strong>, drag the <code>&#8801;</code> handle (or use keyboard Up/Down buttons) to set top-to-bottom fallback order, and delete any key permanently from macOS Keychain with one click. Burn captions onto your MP4 inside the YouTube Shorts safe zone with 4 rounded corners in <strong>Caption Light</strong> (white background, black text) or <strong>Caption Dark</strong> (black background, white text), or export <code>.srt</code>.</p>
+    </section>
+
+    <section>
+      <h2>Boolean Library Search (<code>&#8984;F</code>)</h2>
+      <p>Search local Shorts and captions using <code>AND</code>, <code>OR</code>, <code>NOT</code>, <code>(...)</code>, <code>"exact phrase"</code>, <code>-exclude</code>, <code>prefix*</code>, and qualifiers <code>lang:</code>, <code>res:</code>, <code>fps:</code>, <code>date:</code>, and <code>theme:</code>.</p>
+    </section>
+  </main>
+</body>
+</html>
