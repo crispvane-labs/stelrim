@@ -6,6 +6,7 @@ public final class StelrimAppDelegate: NSObject, NSApplicationDelegate {
     public var willTerminateHandler: (() -> Void)?
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
+        NSWindow.allowsAutomaticWindowTabbing = false
         DispatchQueue.main.async {
             if let mainMenu = NSApp.mainMenu {
                 MenuBarCoordinator.sortTopLevelMenusAlphabetically(in: mainMenu)

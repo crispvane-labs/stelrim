@@ -54,6 +54,28 @@ struct PreferredSourcesSettingsView: View {
         return !microphoneDiscovery.microphones.contains(where: { $0.id == prefID })
     }
 
+    private var cameraDropdownOptions: [StelrimDropdownMenu<String>.Option] {
+        var opts: [StelrimDropdownMenu<String>.Option] = [
+            .init(id: PreferredSourcePreferences.noPreferenceTag, title: "No Preference")
+        ]
+        if savedCameraIsOffline, let offlineID = preferredSources.preferredCameraID {
+            opts.append(.init(id: offlineID, title: "\(preferredSources.preferredCameraName ?? "Saved Camera") (Currently Disconnected)"))
+        }
+        opts.append(contentsOf: cameraDiscovery.cameras.map { .init(id: $0.id, title: $0.localizedName) })
+        return opts
+    }
+
+    private var microphoneDropdownOptions: [StelrimDropdownMenu<String>.Option] {
+        var opts: [StelrimDropdownMenu<String>.Option] = [
+            .init(id: PreferredSourcePreferences.noPreferenceTag, title: "No Preference")
+        ]
+        if savedMicrophoneIsOffline, let offlineID = preferredSources.preferredMicrophoneID {
+            opts.append(.init(id: offlineID, title: "\(preferredSources.preferredMicrophoneName ?? "Saved Microphone") (Currently Disconnected)"))
+        }
+        opts.append(contentsOf: microphoneDiscovery.microphones.map { .init(id: $0.id, title: $0.localizedName) })
+        return opts
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top) {
@@ -69,6 +91,7 @@ struct PreferredSourcesSettingsView: View {
                 Button("Done") {
                     dismiss()
                 }
+                .buttonStyle(StelrimHighContrastButtonStyle(compact: true))
                 .keyboardShortcut(.cancelAction)
             }
 
@@ -79,21 +102,11 @@ struct PreferredSourcesSettingsView: View {
                 Label("Preferred Camera Source", systemImage: "video.fill")
                     .font(.headline)
 
-                Picker("Preferred Camera Source", selection: cameraSelectionBinding) {
-                    Text("No Preference")
-                        .tag(PreferredSourcePreferences.noPreferenceTag)
-
-                    if savedCameraIsOffline, let offlineID = preferredSources.preferredCameraID {
-                        Text("\(preferredSources.preferredCameraName ?? "Saved Camera") (Currently Disconnected)")
-                            .tag(offlineID)
-                    }
-
-                    ForEach(cameraDiscovery.cameras) { cam in
-                        Text(cam.localizedName)
-                            .tag(cam.id)
-                    }
-                }
-                .labelsHidden()
+                StelrimDropdownMenu(
+                    options: cameraDropdownOptions,
+                    selection: cameraSelectionBinding,
+                    fullWidth: true
+                )
                 .disabled(captureController.isRecording)
 
                 cameraStatusLine
@@ -106,21 +119,11 @@ struct PreferredSourcesSettingsView: View {
                 Label("Preferred Microphone Source", systemImage: "mic.fill")
                     .font(.headline)
 
-                Picker("Preferred Microphone Source", selection: microphoneSelectionBinding) {
-                    Text("No Preference")
-                        .tag(PreferredSourcePreferences.noPreferenceTag)
-
-                    if savedMicrophoneIsOffline, let offlineID = preferredSources.preferredMicrophoneID {
-                        Text("\(preferredSources.preferredMicrophoneName ?? "Saved Microphone") (Currently Disconnected)")
-                            .tag(offlineID)
-                    }
-
-                    ForEach(microphoneDiscovery.microphones) { mic in
-                        Text(mic.localizedName)
-                            .tag(mic.id)
-                    }
-                }
-                .labelsHidden()
+                StelrimDropdownMenu(
+                    options: microphoneDropdownOptions,
+                    selection: microphoneSelectionBinding,
+                    fullWidth: true
+                )
                 .disabled(captureController.isRecording)
 
                 microphoneStatusLine
@@ -143,7 +146,7 @@ struct PreferredSourcesSettingsView: View {
                 } label: {
                     Label("Refresh Devices", systemImage: "arrow.clockwise")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(StelrimHighContrastButtonStyle(compact: true))
                 .disabled(captureController.isRecording)
 
                 Spacer()
@@ -152,7 +155,7 @@ struct PreferredSourcesSettingsView: View {
                     preferredSources.setPreferredCamera(id: nil, name: nil)
                     preferredSources.setPreferredMicrophone(id: nil, name: nil)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(StelrimHighContrastButtonStyle(compact: true))
                 .disabled(
                     captureController.isRecording
                     || (preferredSources.preferredCameraID == nil && preferredSources.preferredMicrophoneID == nil)

@@ -25,6 +25,7 @@ struct ShortcutKeysSettingsView: View {
                     stopCapturing()
                     dismiss()
                 }
+                .buttonStyle(StelrimHighContrastButtonStyle(compact: true))
             }
 
             Divider()
@@ -60,8 +61,7 @@ struct ShortcutKeysSettingsView: View {
                                     beginCapturing(for: action)
                                 }
                             }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
+                            .buttonStyle(StelrimHighContrastButtonStyle(isSelected: capturingAction == action, compact: true))
 
                             Button("Clear") {
                                 if capturingAction == action {
@@ -69,8 +69,7 @@ struct ShortcutKeysSettingsView: View {
                                 }
                                 shortcutManager.clearShortcut(for: action)
                             }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
+                            .buttonStyle(StelrimHighContrastButtonStyle(compact: true))
                             .disabled(shortcutManager.shortcut(for: action) == nil)
                         }
                         .padding(.vertical, 4)
@@ -92,7 +91,7 @@ struct ShortcutKeysSettingsView: View {
                     stopCapturing()
                     shortcutManager.clearAllShortcuts()
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(StelrimHighContrastButtonStyle(compact: true))
                 .disabled(shortcutManager.assignments.isEmpty)
 
                 Spacer()

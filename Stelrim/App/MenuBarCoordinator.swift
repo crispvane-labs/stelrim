@@ -19,23 +19,20 @@ public enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
             return """
             Stelrim records native 9:16 vertical videos formatted for YouTube Shorts on macOS.
             • Default recording preset: 1080 × 1920 (H.264 High Profile, Fast Start MP4, AAC-LC 48 kHz) with optional 720p low-bandwidth and 4K (2160 × 3840) H.264/HEVC modes.
-            • Selectable camera and microphone inputs (built-in, Continuity Camera, USB webcams, microphones, AirPods, macOS Mic Mode Voice Isolation, and compliant local RTSP/HLS bridge cameras).
-            • Bring-Your-Own-Key (BYOK) ordered AI captioning stored strictly in macOS Keychain—always trying Free API keys top-to-bottom first before falling back to Paid API keys—with draggable 4-rounded-corner Light and Dark captions.
+            • Selectable camera and microphone inputs (built-in, Continuity Camera, USB webcams, microphones, AirPods, and macOS Mic Mode Voice Isolation) with preferred device auto-switching.
             • Choose any destination folder (Documents/Stelrim by default, or iCloud Drive, Google Drive, Dropbox, OneDrive).
             """
         case .legalAndLicenses:
             return """
             Stelrim is an independent macOS application. Source license terms do not grant rights to redistribute the Stelrim name, icon, or store assets as an official release.
-            All third-party trademarks (Apple, macOS, YouTube, Amazon Ring, and AI provider marks) belong to their respective owners.
+            All third-party trademarks (Apple, macOS, YouTube, and AI provider marks) belong to their respective owners.
             Nothing in Stelrim limits non-excludable consumer guarantees under applicable law (including the Australian Consumer Law).
             """
         case .privacyAndSecurity:
             return """
             Zero-PII Local-First Architecture:
             • Videos and recordings remain strictly on your Mac or your chosen save folder.
-            • No user accounts, analytics, ad tracking, or telemetry.
-            • User-supplied AI API keys and network camera credentials are stored exclusively in macOS Keychain (kSecAttrAccessibleWhenUnlockedThisDeviceOnly) and are permanently deleted when removed.
-            • Audio is transmitted to a user-selected third-party AI provider only after explicit opt-in consent naming that provider (Apple App Review Guideline 5.1.2(i)), and consent can be revoked at any time in Settings.
+            • No user accounts, cloud uploads, analytics, ad tracking, or telemetry.
             """
         case .reportAConcern:
             return """
@@ -48,9 +45,8 @@ public enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
             return "All Stelrim shortcut keys are listed alphabetically below. On first install, no shortcut keys are assigned until you configure them in Settings → Shortcut Keys…"
         case .thirdPartyNoticesAndConsent:
             return """
-            Third-Party AI Data-Sharing Consent (Guideline 5.1.2(i)):
-            • Stelrim never sends audio or transcript data to any third-party AI service without your explicit affirmative opt-in consent naming the exact provider.
-            • Free API keys are always used first (top-to-bottom), falling back to Paid API keys (top-to-bottom) only when no Free keys succeed or none are configured.
+            Third-Party Notices:
+            • Stelrim operates 100% locally on your Mac with zero third-party cloud data transmission.
             • Third-party open-source component notices are tracked in THIRD_PARTY_NOTICES.md.
             """
         }
@@ -58,12 +54,13 @@ public enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
 }
 
 public enum MenuBarCoordinator {
-    /// Standard top-level menus on the same row as `Help`, sorted alphabetically (empty `View` menu removed).
+    /// Standard top-level menus on the same row as `Help`, sorted alphabetically.
     public static let expectedAlphabeticalRowTitles: [String] = [
         "Edit",
         "File",
         "Help",
         "Settings",
+        "View",
         "Window"
     ]
 
@@ -73,16 +70,19 @@ public enum MenuBarCoordinator {
         .map(\.title)
         .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
 
-    /// Removes the unused empty `View` menu and sorts all top-level menu bar items after index 0 (the application menu) alphabetically.
+    /// Sorts all top-level menu bar items after index 0 (the application menu) alphabetically.
+    /// No-ops if already sorted so open menus (such as Help) are never dismissed.
     @MainActor
     public static func sortTopLevelMenusAlphabetically(in mainMenu: NSMenu) {
         guard mainMenu.items.count > 1 else { return }
         let appMenuItem = mainMenu.items[0]
-        let remainingItems = Array(mainMenu.items.dropFirst()).filter {
-            $0.title.localizedCaseInsensitiveCompare("View") != .orderedSame
-        }
+        let remainingItems = Array(mainMenu.items.dropFirst())
         let sortedRemaining = remainingItems.sorted { lhs, rhs in
             lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
+        }
+
+        if remainingItems.map(\.title) == sortedRemaining.map(\.title) {
+            return
         }
 
         mainMenu.removeAllItems()

@@ -34,7 +34,8 @@ final class StelrimShellTests: XCTestCase {
 
         let sortedTitles = mainMenu.items.map(\.title)
         XCTAssertEqual(sortedTitles.first, "Stelrim")
-        XCTAssertFalse(sortedTitles.contains("View"))
+        XCTAssertTrue(sortedTitles.contains("View"))
+        XCTAssertTrue(sortedTitles.contains("File"))
         XCTAssertEqual(Array(sortedTitles.dropFirst()), MenuBarCoordinator.expectedAlphabeticalRowTitles)
     }
 

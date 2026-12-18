@@ -14,6 +14,7 @@ struct HelpDocumentSheet: View {
                 Button("Done") {
                     dismiss()
                 }
+                .buttonStyle(StelrimHighContrastButtonStyle(compact: true))
                 .keyboardShortcut(.cancelAction)
             }
 

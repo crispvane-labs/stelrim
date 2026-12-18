@@ -48,13 +48,13 @@ final class ShortcutKeyManagerTests: XCTestCase {
         XCTAssertEqual(reloaded.shortcut(for: .stopRecording), stopShortcut)
 
         // Assigning an already-used shortcut cleanly displaces the previous action.
-        let displaced = reloaded.assign(startShortcut, to: .toggleCaptions)
+        let displaced = reloaded.assign(startShortcut, to: .toggleSafeZoneGuide)
         XCTAssertEqual(displaced, .startRecording)
         XCTAssertNil(reloaded.shortcut(for: .startRecording))
-        XCTAssertEqual(reloaded.shortcut(for: .toggleCaptions), startShortcut)
+        XCTAssertEqual(reloaded.shortcut(for: .toggleSafeZoneGuide), startShortcut)
 
-        reloaded.clearShortcut(for: .toggleCaptions)
-        XCTAssertNil(reloaded.shortcut(for: .toggleCaptions))
+        reloaded.clearShortcut(for: .toggleSafeZoneGuide)
+        XCTAssertNil(reloaded.shortcut(for: .toggleSafeZoneGuide))
 
         reloaded.clearAllShortcuts()
         XCTAssertTrue(reloaded.assignments.isEmpty)

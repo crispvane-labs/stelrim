@@ -4,37 +4,45 @@ import Foundation
 
 /// All user-triggerable actions in Stelrim that can be bound to custom keyboard shortcuts.
 public enum ShortcutAction: String, CaseIterable, Identifiable, Codable, Sendable {
+    case actualSize
     case chooseSaveFolder
-    case manageAIKeys
-    case manageNetworkCameras
+    case closeWindow
+    case forceReload
     case managePreferredSources
     case pauseResumeRecording
     case refreshDevices
+    case reload
     case manageShortcutKeys
     case showMainWindow
     case startRecording
     case stopRecording
     case switchAppTheme
-    case toggleCaptions
+    case toggleFullScreen
     case toggleMuteMicrophone
     case toggleSafeZoneGuide
+    case zoomIn
+    case zoomOut
 
     public var id: String { rawValue }
 
     public var displayName: String {
         switch self {
+        case .actualSize:
+            return "Actual Size"
         case .chooseSaveFolder:
             return "Choose Save Recordings Folder"
-        case .manageAIKeys:
-            return "Manage AI API Keys & Consent"
-        case .manageNetworkCameras:
-            return "Manage Network Cameras"
+        case .closeWindow:
+            return "Close Window"
+        case .forceReload:
+            return "Force Reload"
         case .managePreferredSources:
             return "Preferred Camera & Microphone"
         case .pauseResumeRecording:
             return "Pause / Resume Recording"
         case .refreshDevices:
             return "Refresh Cameras & Microphones"
+        case .reload:
+            return "Reload"
         case .manageShortcutKeys:
             return "Shortcut Keys Settings"
         case .showMainWindow:
@@ -45,12 +53,16 @@ public enum ShortcutAction: String, CaseIterable, Identifiable, Codable, Sendabl
             return "Stop Recording"
         case .switchAppTheme:
             return "Switch App Light/Dark Modes"
-        case .toggleCaptions:
-            return "Toggle Captions"
+        case .toggleFullScreen:
+            return "Toggle Full Screen"
         case .toggleMuteMicrophone:
             return "Toggle Mute Microphone"
         case .toggleSafeZoneGuide:
             return "Toggle Shorts Safe-Zone Guide"
+        case .zoomIn:
+            return "Zoom In"
+        case .zoomOut:
+            return "Zoom Out"
         }
     }
 

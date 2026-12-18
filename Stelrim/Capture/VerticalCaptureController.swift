@@ -327,6 +327,7 @@ public final class VerticalCaptureController: ObservableObject {
         didSet { userDefaults.set(showSafeZoneGuides, forKey: Self.safeZoneKey) }
     }
     @Published public private(set) var activeMicModeName: String = VerticalCaptureController.currentMicModeName()
+    @Published public private(set) var activeThumbsReactionSymbol: String?
     @Published public private(set) var liveAudioLevel: Double = 0.0
     @Published public private(set) var isRecording: Bool = false
     @Published public private(set) var isPaused: Bool = false
@@ -346,6 +347,7 @@ public final class VerticalCaptureController: ObservableObject {
     private var accumulatedActiveSeconds: TimeInterval = 0
     private var currentSegmentStartDate: Date?
     private var cancellables: Set<AnyCancellable> = []
+    private var reactionObservation: NSKeyValueObservation?
     private var hasBootstrappedSession = false
 
     public init(userDefaults: UserDefaults = .standard) {
@@ -511,6 +513,41 @@ public final class VerticalCaptureController: ObservableObject {
             applyPreferredMicrophoneIfAvailable(forceConfigure: true)
         }
         refreshMicMode()
+    }
+
+    public func forceReloadCaptureSession() async {
+        guard !isRecording else { return }
+        let session = self.session
+        captureQueue.sync {
+            if session.isRunning {
+                session.stopRunning()
+            }
+        }
+        discoveryService.refreshCameras()
+        microphoneDiscoveryService.refreshMicrophones()
+        await bootstrapCameraSession()
+    }
+
+    private func observeReactions(for cameraID: String) {
+        reactionObservation?.invalidate()
+        reactionObservation = nil
+        activeThumbsReactionSymbol = nil
+
+        guard let device = AVCaptureDevice(uniqueID: cameraID) else { return }
+        reactionObservation = device.observe(\.reactionEffectsInProgress, options: [.initial, .new]) { [weak self] dev, _ in
+            let active = dev.reactionEffectsInProgress
+            let symbol: String?
+            if active.contains(where: { $0.reactionType == .thumbsUp }) {
+                symbol = "👍"
+            } else if active.contains(where: { $0.reactionType == .thumbsDown }) {
+                symbol = "👎"
+            } else {
+                symbol = nil
+            }
+            Task { @MainActor [weak self] in
+                self?.activeThumbsReactionSymbol = symbol
+            }
+        }
     }
 
     public func selectCamera(_ cameraID: String) {
@@ -749,6 +786,7 @@ public final class VerticalCaptureController: ObservableObject {
                 Task { @MainActor [weak self] in
                     self?.errorMessage = nil
                     self?.statusMessage = "Live preview: \(deviceName)"
+                    self?.observeReactions(for: cameraID)
                 }
             } catch {
                 session.commitConfiguration()

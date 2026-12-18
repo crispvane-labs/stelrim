@@ -21,31 +21,16 @@
 		A10000120000000000000001 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000001 /* CameraPreviewView.swift */; };
 		A10000130000000000000001 /* AudioCaptureSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000001 /* AudioCaptureSettings.swift */; };
 		A10000140000000000000001 /* MicrophoneDiscoveryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000160000000000000001 /* MicrophoneDiscoveryService.swift */; };
-		A10000150000000000000001 /* KeychainSecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000170000000000000001 /* KeychainSecretStore.swift */; };
-		A10000160000000000000001 /* AIKeyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000180000000000000001 /* AIKeyModels.swift */; };
-		A10000170000000000000001 /* AIKeyChainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000190000000000000001 /* AIKeyChainManager.swift */; };
-		A10000180000000000000001 /* AIKeysManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000200000000000000001 /* AIKeysManagementView.swift */; };
-		A10000190000000000000001 /* CaptionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000210000000000000001 /* CaptionModels.swift */; };
-		A10000200000000000000001 /* AudioTrackExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000220000000000000001 /* AudioTrackExtractor.swift */; };
-		A10000210000000000000001 /* CaptionWaterfallEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000230000000000000001 /* CaptionWaterfallEngine.swift */; };
-		A10000220000000000000001 /* CaptionGenerationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000240000000000000001 /* CaptionGenerationController.swift */; };
-		A10000230000000000000001 /* CaptionAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000250000000000000001 /* CaptionAppearance.swift */; };
-		A10000240000000000000001 /* CaptionVideoBurner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000260000000000000001 /* CaptionVideoBurner.swift */; };
-		A10000290000000000000001 /* NetworkCameraModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000310000000000000001 /* NetworkCameraModels.swift */; };
-		A10000300000000000000001 /* NetworkCameraStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000320000000000000001 /* NetworkCameraStore.swift */; };
-		A10000310000000000000001 /* NetworkCamerasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000330000000000000001 /* NetworkCamerasView.swift */; };
 		A10000320000000000000001 /* SaveDestinationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000340000000000000001 /* SaveDestinationManager.swift */; };
 		A10000330000000000000001 /* PreferredSourcePreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000350000000000000001 /* PreferredSourcePreferences.swift */; };
 		A10000340000000000000001 /* PreferredSourcesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000360000000000000001 /* PreferredSourcesSettingsView.swift */; };
 		A10000350000000000000001 /* ShortcutKeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000370000000000000001 /* ShortcutKeyManager.swift */; };
 		A10000360000000000000001 /* ShortcutKeysSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000380000000000000001 /* ShortcutKeysSettingsView.swift */; };
+		A10000370000000000000001 /* HighContrastControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000390000000000000001 /* HighContrastControls.swift */; };
+		A10000390000000000000001 /* ShortsDeadZoneLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000410000000000000001 /* ShortsDeadZoneLayout.swift */; };
 		A20000010000000000000001 /* StelrimShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* StelrimShellTests.swift */; };
 		A20000020000000000000001 /* CaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000020000000000000001 /* CaptureSettingsTests.swift */; };
 		A20000030000000000000001 /* AudioCaptureSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000030000000000000001 /* AudioCaptureSettingsTests.swift */; };
-		A20000040000000000000001 /* AIKeyManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000040000000000000001 /* AIKeyManagerTests.swift */; };
-		A20000050000000000000001 /* CaptionWaterfallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000050000000000000001 /* CaptionWaterfallTests.swift */; };
-		A20000060000000000000001 /* CaptionBurnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000060000000000000001 /* CaptionBurnerTests.swift */; };
-		A20000080000000000000001 /* NetworkCameraTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000080000000000000001 /* NetworkCameraTests.swift */; };
 		A20000090000000000000001 /* PreferredSourcePreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000090000000000000001 /* PreferredSourcePreferencesTests.swift */; };
 		A20000100000000000000001 /* ShortcutKeyManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000100000000000000001 /* ShortcutKeyManagerTests.swift */; };
 /* End PBXBuildFile section */
@@ -77,31 +62,16 @@
 		B10000140000000000000001 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
 		B10000150000000000000001 /* AudioCaptureSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureSettings.swift; sourceTree = "<group>"; };
 		B10000160000000000000001 /* MicrophoneDiscoveryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneDiscoveryService.swift; sourceTree = "<group>"; };
-		B10000170000000000000001 /* KeychainSecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSecretStore.swift; sourceTree = "<group>"; };
-		B10000180000000000000001 /* AIKeyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeyModels.swift; sourceTree = "<group>"; };
-		B10000190000000000000001 /* AIKeyChainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeyChainManager.swift; sourceTree = "<group>"; };
-		B10000200000000000000001 /* AIKeysManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeysManagementView.swift; sourceTree = "<group>"; };
-		B10000210000000000000001 /* CaptionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionModels.swift; sourceTree = "<group>"; };
-		B10000220000000000000001 /* AudioTrackExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioTrackExtractor.swift; sourceTree = "<group>"; };
-		B10000230000000000000001 /* CaptionWaterfallEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionWaterfallEngine.swift; sourceTree = "<group>"; };
-		B10000240000000000000001 /* CaptionGenerationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionGenerationController.swift; sourceTree = "<group>"; };
-		B10000250000000000000001 /* CaptionAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionAppearance.swift; sourceTree = "<group>"; };
-		B10000260000000000000001 /* CaptionVideoBurner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionVideoBurner.swift; sourceTree = "<group>"; };
-		B10000310000000000000001 /* NetworkCameraModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCameraModels.swift; sourceTree = "<group>"; };
-		B10000320000000000000001 /* NetworkCameraStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCameraStore.swift; sourceTree = "<group>"; };
-		B10000330000000000000001 /* NetworkCamerasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCamerasView.swift; sourceTree = "<group>"; };
 		B10000340000000000000001 /* SaveDestinationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveDestinationManager.swift; sourceTree = "<group>"; };
 		B10000350000000000000001 /* PreferredSourcePreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredSourcePreferences.swift; sourceTree = "<group>"; };
 		B10000360000000000000001 /* PreferredSourcesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredSourcesSettingsView.swift; sourceTree = "<group>"; };
 		B10000370000000000000001 /* ShortcutKeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutKeyManager.swift; sourceTree = "<group>"; };
 		B10000380000000000000001 /* ShortcutKeysSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutKeysSettingsView.swift; sourceTree = "<group>"; };
+		B10000390000000000000001 /* HighContrastControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighContrastControls.swift; sourceTree = "<group>"; };
+		B10000410000000000000001 /* ShortsDeadZoneLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortsDeadZoneLayout.swift; sourceTree = "<group>"; };
 		B20000010000000000000001 /* StelrimShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StelrimShellTests.swift; sourceTree = "<group>"; };
 		B20000020000000000000001 /* CaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSettingsTests.swift; sourceTree = "<group>"; };
 		B20000030000000000000001 /* AudioCaptureSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureSettingsTests.swift; sourceTree = "<group>"; };
-		B20000040000000000000001 /* AIKeyManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIKeyManagerTests.swift; sourceTree = "<group>"; };
-		B20000050000000000000001 /* CaptionWaterfallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionWaterfallTests.swift; sourceTree = "<group>"; };
-		B20000060000000000000001 /* CaptionBurnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionBurnerTests.swift; sourceTree = "<group>"; };
-		B20000080000000000000001 /* NetworkCameraTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkCameraTests.swift; sourceTree = "<group>"; };
 		B20000090000000000000001 /* PreferredSourcePreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredSourcePreferencesTests.swift; sourceTree = "<group>"; };
 		B20000100000000000000001 /* ShortcutKeyManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutKeyManagerTests.swift; sourceTree = "<group>"; };
 		P10000010000000000000001 /* Stelrim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stelrim.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -138,12 +108,9 @@
 		G10000010000000000000001 /* Stelrim */ = {
 			isa = PBXGroup;
 			children = (
-				G10000060000000000000001 /* AI */,
 				G10000020000000000000001 /* App */,
 				G10000050000000000000001 /* Audio */,
-				G10000070000000000000001 /* Captions */,
 				G10000040000000000000001 /* Capture */,
-				G10000090000000000000001 /* NetworkCamera */,
 				G10000030000000000000001 /* Views */,
 				B10000100000000000000001 /* Assets.xcassets */,
 				B10000080000000000000001 /* Info.plist */,
@@ -151,38 +118,6 @@
 				B10000070000000000000001 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Stelrim;
-			sourceTree = "<group>";
-		};
-		G10000060000000000000001 /* AI */ = {
-			isa = PBXGroup;
-			children = (
-				B10000170000000000000001 /* KeychainSecretStore.swift */,
-				B10000180000000000000001 /* AIKeyModels.swift */,
-				B10000190000000000000001 /* AIKeyChainManager.swift */,
-			);
-			path = AI;
-			sourceTree = "<group>";
-		};
-		G10000070000000000000001 /* Captions */ = {
-			isa = PBXGroup;
-			children = (
-				B10000210000000000000001 /* CaptionModels.swift */,
-				B10000220000000000000001 /* AudioTrackExtractor.swift */,
-				B10000230000000000000001 /* CaptionWaterfallEngine.swift */,
-				B10000240000000000000001 /* CaptionGenerationController.swift */,
-				B10000250000000000000001 /* CaptionAppearance.swift */,
-				B10000260000000000000001 /* CaptionVideoBurner.swift */,
-			);
-			path = Captions;
-			sourceTree = "<group>";
-		};
-		G10000090000000000000001 /* NetworkCamera */ = {
-			isa = PBXGroup;
-			children = (
-				B10000310000000000000001 /* NetworkCameraModels.swift */,
-				B10000320000000000000001 /* NetworkCameraStore.swift */,
-			);
-			path = NetworkCamera;
 			sourceTree = "<group>";
 		};
 		G10000050000000000000001 /* Audio */ = {
@@ -202,6 +137,7 @@
 				B10000130000000000000001 /* VerticalCaptureController.swift */,
 				B10000340000000000000001 /* SaveDestinationManager.swift */,
 				B10000350000000000000001 /* PreferredSourcePreferences.swift */,
+				B10000410000000000000001 /* ShortsDeadZoneLayout.swift */,
 			);
 			path = Capture;
 			sourceTree = "<group>";
@@ -224,10 +160,9 @@
 				B10000050000000000000001 /* ContentView.swift */,
 				B10000060000000000000001 /* HelpDocumentSheet.swift */,
 				B10000140000000000000001 /* CameraPreviewView.swift */,
-				B10000200000000000000001 /* AIKeysManagementView.swift */,
-				B10000330000000000000001 /* NetworkCamerasView.swift */,
 				B10000360000000000000001 /* PreferredSourcesSettingsView.swift */,
 				B10000380000000000000001 /* ShortcutKeysSettingsView.swift */,
+				B10000390000000000000001 /* HighContrastControls.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -238,10 +173,6 @@
 				B20000010000000000000001 /* StelrimShellTests.swift */,
 				B20000020000000000000001 /* CaptureSettingsTests.swift */,
 				B20000030000000000000001 /* AudioCaptureSettingsTests.swift */,
-				B20000040000000000000001 /* AIKeyManagerTests.swift */,
-				B20000050000000000000001 /* CaptionWaterfallTests.swift */,
-				B20000060000000000000001 /* CaptionBurnerTests.swift */,
-				B20000080000000000000001 /* NetworkCameraTests.swift */,
 				B20000090000000000000001 /* PreferredSourcePreferencesTests.swift */,
 				B20000100000000000000001 /* ShortcutKeyManagerTests.swift */,
 			);
@@ -361,24 +292,13 @@
 				A10000120000000000000001 /* CameraPreviewView.swift in Sources */,
 				A10000130000000000000001 /* AudioCaptureSettings.swift in Sources */,
 				A10000140000000000000001 /* MicrophoneDiscoveryService.swift in Sources */,
-				A10000150000000000000001 /* KeychainSecretStore.swift in Sources */,
-				A10000160000000000000001 /* AIKeyModels.swift in Sources */,
-				A10000170000000000000001 /* AIKeyChainManager.swift in Sources */,
-				A10000180000000000000001 /* AIKeysManagementView.swift in Sources */,
-				A10000190000000000000001 /* CaptionModels.swift in Sources */,
-				A10000200000000000000001 /* AudioTrackExtractor.swift in Sources */,
-				A10000210000000000000001 /* CaptionWaterfallEngine.swift in Sources */,
-				A10000220000000000000001 /* CaptionGenerationController.swift in Sources */,
-				A10000230000000000000001 /* CaptionAppearance.swift in Sources */,
-				A10000240000000000000001 /* CaptionVideoBurner.swift in Sources */,
-				A10000290000000000000001 /* NetworkCameraModels.swift in Sources */,
-				A10000300000000000000001 /* NetworkCameraStore.swift in Sources */,
-				A10000310000000000000001 /* NetworkCamerasView.swift in Sources */,
 				A10000320000000000000001 /* SaveDestinationManager.swift in Sources */,
 				A10000330000000000000001 /* PreferredSourcePreferences.swift in Sources */,
 				A10000340000000000000001 /* PreferredSourcesSettingsView.swift in Sources */,
 				A10000350000000000000001 /* ShortcutKeyManager.swift in Sources */,
 				A10000360000000000000001 /* ShortcutKeysSettingsView.swift in Sources */,
+				A10000370000000000000001 /* HighContrastControls.swift in Sources */,
+				A10000390000000000000001 /* ShortsDeadZoneLayout.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -389,10 +309,6 @@
 				A20000010000000000000001 /* StelrimShellTests.swift in Sources */,
 				A20000020000000000000001 /* CaptureSettingsTests.swift in Sources */,
 				A20000030000000000000001 /* AudioCaptureSettingsTests.swift in Sources */,
-				A20000040000000000000001 /* AIKeyManagerTests.swift in Sources */,
-				A20000050000000000000001 /* CaptionWaterfallTests.swift in Sources */,
-				A20000060000000000000001 /* CaptionBurnerTests.swift in Sources */,
-				A20000080000000000000001 /* NetworkCameraTests.swift in Sources */,
 				A20000090000000000000001 /* PreferredSourcePreferencesTests.swift in Sources */,
 				A20000100000000000000001 /* ShortcutKeyManagerTests.swift in Sources */,
 			);
