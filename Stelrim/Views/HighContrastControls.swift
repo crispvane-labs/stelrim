@@ -202,3 +202,52 @@ public struct StelrimSegmentedControl<SelectionValue: Hashable>: View {
         .opacity(isEnabled ? 1.0 : 0.45)
     }
 }
+
+/// Monochrome high-contrast checkbox style:
+/// - Light Mode checked: Solid black background with white checkmark tick.
+/// - Dark Mode checked: Solid white background with black checkmark tick.
+/// - Unchecked: Clean white box with black border (light mode) or dark box with white border (dark mode).
+public struct StelrimCheckboxToggleStyle: ToggleStyle {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isEnabled) private var isEnabled
+
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        let isLight = (colorScheme == .light)
+        let boxFill: Color = {
+            if configuration.isOn {
+                return isLight ? .black : .white
+            }
+            return isLight ? .white : Color.black.opacity(0.4)
+        }()
+        let borderColor: Color = isLight ? .black : .white
+        let tickColor: Color = isLight ? .white : .black
+
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            HStack(spacing: 8) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(boxFill)
+                        .frame(width: 16, height: 16)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .strokeBorder(borderColor, lineWidth: 1.4)
+                        )
+                    if configuration.isOn {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(tickColor)
+                    }
+                }
+                configuration.label
+                    .foregroundStyle(.primary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(isEnabled ? 1.0 : 0.45)
+    }
+}

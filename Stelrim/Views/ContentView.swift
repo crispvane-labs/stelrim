@@ -71,16 +71,21 @@ struct ContentView: View {
                                             .strokeBorder(Color.red, lineWidth: 2.5)
                                     )
                                     .overlay {
-                                        VStack(spacing: 3) {
+                                        VStack(spacing: 6) {
                                             Text("YouTube Shorts UI Danger Zone")
-                                                .font(.system(size: 10, weight: .bold))
+                                                .font(.system(size: max(16, bottomRect.width * 0.068), weight: .bold))
+                                                .multilineTextAlignment(.center)
+                                                .minimumScaleFactor(0.5)
                                                 .foregroundStyle(.white)
                                             Text("Profile Name • Share Button • Mobile Nav")
-                                                .font(.system(size: 8.5, weight: .medium))
-                                                .foregroundStyle(.white.opacity(0.88))
+                                                .font(.system(size: max(12, bottomRect.width * 0.048), weight: .semibold))
                                                 .multilineTextAlignment(.center)
-                                                .padding(.horizontal, 8)
+                                                .minimumScaleFactor(0.5)
+                                                .foregroundStyle(.white.opacity(0.92))
                                         }
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 8)
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                                     }
                                     .frame(width: bottomRect.width, height: bottomRect.height)
                                     .position(x: bottomRect.midX, y: bottomRect.midY)
@@ -94,17 +99,20 @@ struct ContentView: View {
                                             .strokeBorder(Color.red, lineWidth: 2.5)
                                     )
                                     .overlay {
-                                        VStack(spacing: 4) {
+                                        VStack(spacing: 6) {
                                             Text("UI\nDanger\nZone")
-                                                .font(.system(size: 8.5, weight: .bold))
+                                                .font(.system(size: max(13, rightRect.width * 0.28), weight: .bold))
                                                 .multilineTextAlignment(.center)
+                                                .minimumScaleFactor(0.5)
                                                 .foregroundStyle(.white)
                                             Text("Like\nSave\nShare")
-                                                .font(.system(size: 7.5, weight: .medium))
+                                                .font(.system(size: max(11, rightRect.width * 0.22), weight: .semibold))
                                                 .multilineTextAlignment(.center)
-                                                .foregroundStyle(.white.opacity(0.85))
+                                                .minimumScaleFactor(0.5)
+                                                .foregroundStyle(.white.opacity(0.92))
                                         }
-                                        .padding(2)
+                                        .padding(4)
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                                     }
                                     .frame(width: rightRect.width, height: rightRect.height)
                                     .position(x: rightRect.midX, y: rightRect.midY)
@@ -346,6 +354,7 @@ struct ContentView: View {
                             .disabled(captureController.isRecording || captureController.audioSettings.isMuted)
 
                             Toggle("Mute Microphone (Record Video Only)", isOn: $captureController.audioSettings.isMuted)
+                                .toggleStyle(StelrimCheckboxToggleStyle())
                                 .font(.callout)
                                 .disabled(captureController.isRecording)
                         }
@@ -360,7 +369,7 @@ struct ContentView: View {
 
                         HStack(spacing: 8) {
                             Image(systemName: "folder.fill")
-                                .foregroundStyle(Color.accentColor)
+                                .foregroundStyle(.primary)
                             Text(captureController.saveDestinationManager.displayFolderName)
                                 .font(.callout)
                                 .lineLimit(1)
@@ -429,6 +438,7 @@ struct ContentView: View {
                         }
 
                         Toggle("Show Shorts Mobile Safe-Zone Guide", isOn: $captureController.showSafeZoneGuides)
+                            .toggleStyle(StelrimCheckboxToggleStyle())
                             .font(.callout)
                     }
                 }

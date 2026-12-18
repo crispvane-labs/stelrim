@@ -5,6 +5,7 @@ struct PreferredSourcesSettingsView: View {
     @ObservedObject var preferredSources: PreferredSourcePreferences
     @ObservedObject var cameraDiscovery: CameraDiscoveryService
     @ObservedObject var microphoneDiscovery: MicrophoneDiscoveryService
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
 
     init(captureController: VerticalCaptureController) {
@@ -179,7 +180,7 @@ struct PreferredSourcesSettingsView: View {
         } else {
             Text("Status: Connected & active.")
                 .font(.caption)
-                .foregroundStyle(.green)
+                .foregroundStyle(colorScheme == .light ? Color.black : Color.white)
         }
     }
 
@@ -196,7 +197,7 @@ struct PreferredSourcesSettingsView: View {
         } else {
             Text("Status: Connected & active.")
                 .font(.caption)
-                .foregroundStyle(.green)
+                .foregroundStyle(colorScheme == .light ? Color.black : Color.white)
         }
     }
 }
