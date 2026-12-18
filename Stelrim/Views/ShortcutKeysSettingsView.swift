@@ -96,7 +96,7 @@ struct ShortcutKeysSettingsView: View {
 
                 Spacer()
 
-                Text("Tip: View all assigned shortcuts alphabetically anytime under Help → Shortcut Keys.")
+                Text("All shortcut keys are listed alphabetically above and saved automatically.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

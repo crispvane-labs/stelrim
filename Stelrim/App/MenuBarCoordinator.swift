@@ -65,8 +65,10 @@ public enum MenuBarCoordinator {
     ]
 
     /// Standard Help menu items below the fixed macOS `Search Help` field, sorted alphabetically.
-    /// Per macOS guidelines, `About Stelrim` lives under the `Stelrim` application menu (not in `Help`).
+    /// Per macOS guidelines, `About Stelrim` lives under the `Stelrim` application menu (not in `Help`),
+    /// and `Shortcut Keys` lives under `Settings` (excluded here to avoid duplication).
     public static let expectedHelpTopicTitles: [String] = HelpTopic.allCases
+        .filter { $0 != .shortcutKeys }
         .map(\.title)
         .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
 

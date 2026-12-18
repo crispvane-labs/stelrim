@@ -48,10 +48,10 @@ final class StelrimShellTests: XCTestCase {
                 "Legal & Licenses",
                 "Privacy & Security",
                 "Report a Concern",
-                "Shortcut Keys",
                 "Third Party Notices & Consent"
             ]
         )
+        XCTAssertFalse(topics.contains("Shortcut Keys"))
         XCTAssertFalse(topics.contains(where: { $0.localizedCaseInsensitiveContains("About") }))
         XCTAssertFalse(topics.contains(where: { $0.localizedCaseInsensitiveContains("Search Operator") }))
     }
