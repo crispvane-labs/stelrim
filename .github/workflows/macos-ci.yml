@@ -9,26 +9,39 @@ on:
 
 permissions:
   contents: read
-  id-token: write
-  attestations: write
+
+concurrency:
+  group: stelrim-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
     runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify least-privilege entitlements (zero network.client, bookmarks.app-scope enabled)
+      - name: Verify least-privilege source entitlements (5 exact keys, zero network.client)
         run: |
-          if grep -q "com.apple.security.network.client" Stelrim/Stelrim.entitlements; then
+          set -euo pipefail
+          entitlements=Stelrim/Stelrim.entitlements
+          for required_key in \
+            com.apple.security.app-sandbox \
+            com.apple.security.device.camera \
+            com.apple.security.device.audio-input \
+            com.apple.security.files.user-selected.read-write \
+            com.apple.security.files.bookmarks.app-scope; do
+            grep -q "$required_key" "$entitlements"
+          done
+          if grep -q "com.apple.security.network.client" "$entitlements"; then
             echo "ERROR: Unused com.apple.security.network.client entitlement detected"
             exit 1
           fi
-          grep -q "com.apple.security.app-sandbox" Stelrim/Stelrim.entitlements
-          grep -q "com.apple.security.files.bookmarks.app-scope" Stelrim/Stelrim.entitlements
 
-      - name: Run Xcode Unit Tests
+      - name: Run Xcode Unit Tests (Swift 6 Strict Concurrency)
         run: |
           xcodebuild \
             -project Stelrim.xcodeproj \
@@ -38,8 +51,9 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             test
 
-      - name: Build Release App Bundle
+      - name: Build Release App Bundle & Verify Exact Embedded Entitlements
         run: |
+          set -euo pipefail
           xcodebuild \
             -project Stelrim.xcodeproj \
             -scheme Stelrim \
@@ -47,14 +61,39 @@ jobs:
             -destination 'platform=macOS,arch=arm64' \
             -derivedDataPath build/DerivedData \
             CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
             build
+          diff \
+            <(plutil -p Stelrim/Stelrim.entitlements) \
+            <(codesign -d --entitlements - --xml build/DerivedData/Build/Products/Release/Stelrim.app | plutil -p -)
           mkdir -p build/artifacts
           ditto -c -k --sequesterRsrc --keepParent \
             build/DerivedData/Build/Products/Release/Stelrim.app \
             build/artifacts/Stelrim-macOS-arm64.zip
 
-      - name: Generate SLSA Build Provenance Attestation
+      - name: Upload Release Artifact for Provenance Attestation
         if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stelrim-release
+          path: build/artifacts/Stelrim-macOS-arm64.zip
+          if-no-files-found: error
+
+  attest-release:
+    if: github.event_name == 'push'
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download Release Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: stelrim-release
+
+      - name: Generate SLSA Build Provenance Attestation
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: build/artifacts/Stelrim-macOS-arm64.zip
+          subject-path: Stelrim-macOS-arm64.zip

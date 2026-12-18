@@ -1,4 +1,6 @@
-# Stelrim — Antigravity Internal Adversarial Security, Concurrency & Compliance Audit (Phase 3 Pre-Pass)
+# Stelrim — Historical Prototype Internal Audit (`v0.1.0` — Superseded)
+
+> **Status: SUPERSEDED HISTORICAL PROVENANCE.** Retained strictly as an archive of the early `v0.1.0` prototype milestone (`0bf556c`). Modules mentioned below (`CaptionVideoBurner`, `NetworkCameraStore`, `AIKeyChainManager`) were intentionally removed prior to `1.0.0`. For the current `1.0.0` local-only recorder readiness and checklist, see `docs/MAC_APP_STORE_READINESS_KIT.md` and `docs/V1_0_RC_USER_GUIDE_AND_CHECKLIST.md`.
 
 **Audit Date:** `2026-12-18`  
 **Audited Baseline:** `v0.1.0-readiness` (`0bf556c`, `30/30` XCTest passing, `audit_project.py` = `0` errors / `0` warnings)  

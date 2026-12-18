@@ -99,18 +99,21 @@ public enum AudioLevelCalculator {
             totalLengthOut: &totalLength,
             dataPointerOut: &dataPointer
         )
-        guard status == kCMBlockBufferNoErr, let rawPtr = dataPointer, totalLength > 0 else {
+        // Only `lengthAtOffset` bytes are guaranteed contiguous at `dataPointer`; a non-contiguous block
+        // buffer has `totalLength > lengthAtOffset`, and reading up to `totalLength` would run off the end.
+        let readableLength = min(lengthAtOffset, totalLength)
+        guard status == kCMBlockBufferNoErr, let rawPtr = dataPointer, readableLength > 0 else {
             return 0.0
         }
 
         let isFloat = (asbd.mFormatFlags & kAudioFormatFlagIsFloat) != 0
         if isFloat && asbd.mBitsPerChannel == 32 {
-            let count = totalLength / MemoryLayout<Float>.size
+            let count = readableLength / MemoryLayout<Float>.size
             let floatPtr = UnsafeRawPointer(rawPtr).bindMemory(to: Float.self, capacity: count)
             let buffer = Array(UnsafeBufferPointer(start: floatPtr, count: min(count, 2048)))
             return normalizedLevel(fromFloatSamples: buffer)
         } else if asbd.mBitsPerChannel == 16 {
-            let count = totalLength / MemoryLayout<Int16>.size
+            let count = readableLength / MemoryLayout<Int16>.size
             let int16Ptr = UnsafeRawPointer(rawPtr).bindMemory(to: Int16.self, capacity: count)
             let sampleCount = min(count, 2048)
             var floats = [Float]()

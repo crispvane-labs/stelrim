@@ -159,6 +159,12 @@ struct ContentView: View {
                             .padding(.top, 12)
                             Spacer()
                         }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel(
+                            captureController.isPaused
+                                ? "Recording paused at \(formattedElapsed)"
+                                : "Recording at \(formattedElapsed)"
+                        )
                     }
                 }
                 .aspectRatio(9.0 / 16.0, contentMode: .fit)
@@ -455,7 +461,14 @@ struct ContentView: View {
             registerWorkspaceShortcuts()
             await captureController.bootstrapCameraSession()
         }
+        .onDisappear {
+            // Window closed: release the camera/microphone unless a recording is running.
+            captureController.suspendPreviewIfIdle()
+        }
         .onChange(of: captureController.settings.frameRate) { _, _ in
+            captureController.reapplyFrameRate()
+        }
+        .onChange(of: captureController.settings.resolution) { _, _ in
             captureController.reapplyFrameRate()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

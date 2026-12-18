@@ -258,6 +258,10 @@ public final class ShortcutKeyManager: ObservableObject {
             if self.isCapturingShortcut {
                 return event
             }
+            // Never swallow keystrokes meant for a modal panel (for example the folder chooser's name field).
+            if NSApp.modalWindow != nil {
+                return event
+            }
             guard let matchedAction = self.action(matching: event),
                   let shortcut = self.assignments[matchedAction] else {
                 return event

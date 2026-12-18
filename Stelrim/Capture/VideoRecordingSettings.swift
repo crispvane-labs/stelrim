@@ -128,10 +128,17 @@ public struct VideoRecordingSettings: Equatable, Sendable {
             compression[AVVideoProfileLevelKey] = kVTProfileLevel_HEVC_Main_AutoLevel as String
         }
 
+        let colorProperties: [String: Any] = [
+            AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
+            AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
+            AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2
+        ]
+
         return [
             AVVideoCodecKey: codec.avCodecType,
             AVVideoWidthKey: resolution.width,
             AVVideoHeightKey: resolution.height,
+            AVVideoColorPropertiesKey: colorProperties,
             AVVideoCompressionPropertiesKey: compression
         ]
     }

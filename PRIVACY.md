@@ -18,7 +18,7 @@ All media and preferences remain strictly on your Mac (or inside the local/cloud
 
 - **Camera & Microphone Streams:** Used solely to display the live 9:16 preview and record local MP4 video files while you actively run Stelrim.
 - **Recorded Videos:** Saved directly to `Documents/Stelrim` (inside your app container by default) or to a folder you explicitly select via the macOS Open panel (e.g., iCloud Drive, Google Drive, Dropbox, or OneDrive). Stelrim never uploads files on your behalf; any cloud syncing is controlled solely by the folder provider you chose in macOS.
-- **App Preferences (`UserDefaults` — Apple Required Reason `CA92.1`):** Stores your local recording settings (resolution, frame rate, codec, audio channels, mute state, safe-zone overlay toggle, preferred camera/microphone IDs, custom keyboard shortcuts, theme preference, and security-scoped bookmark data for your chosen save folder).
+- **App Preferences & Disk-Space Preflight (`UserDefaults` `CA92.1`, `DiskSpace` `E174.1`):** `UserDefaults` stores your local recording settings (resolution, frame rate, codec, audio channels, mute state, safe-zone overlay toggle, preferred camera/microphone IDs, custom keyboard shortcuts, theme preference, and security-scoped bookmark data for your chosen save folder). Disk free-space is checked locally before starting a recording (`E174.1`) solely to ensure sufficient free storage to write your MP4 file.
 
 ## 3. Permissions & App Sandbox Entitlements
 

@@ -1,8 +1,9 @@
 import AppKit
-import AVFoundation
+@preconcurrency import AVFoundation
 import Combine
 import CoreImage
 import Foundation
+import os
 import UniformTypeIdentifiers
 
 /// Thread-safe video + 48 kHz AAC audio writer with seamless Pause/Resume CMTime offset tracking.
@@ -20,7 +21,33 @@ private final class VerticalMP4WriterEngine: @unchecked Sendable {
     private var pauseStartTime: CMTime = .invalid
     private var totalPausedDuration: CMTime = .zero
     private var isFinishing = false
+    /// First unrecoverable writer error. Lock-protected so the main actor can poll it without
+    /// waiting behind an in-flight frame render on `writerQueue`.
+    private let failureBox = OSAllocatedUnfairLock<(any Error)?>(initialState: nil)
     let tempOutputURL: URL
+
+    /// Non-nil once the writer has failed (disk full, encoder error, destination volume removed).
+    var currentFailure: (any Error)? {
+        failureBox.withLock { $0 }
+    }
+
+    private static func makeError(_ code: Int, _ message: String) -> NSError {
+        NSError(
+            domain: "com.crispvanelabs.stelrim.capture",
+            code: code,
+            userInfo: [NSLocalizedDescriptionKey: message]
+        )
+    }
+
+    /// Records the first failure only. Must be called on `writerQueue`.
+    private func recordFailure(fallbackCode: Int, fallbackMessage: String) {
+        let error: any Error = assetWriter.error ?? Self.makeError(fallbackCode, fallbackMessage)
+        failureBox.withLock { stored in
+            if stored == nil {
+                stored = error
+            }
+        }
+    }
 
     init(
         outputURL: URL,
@@ -117,10 +144,21 @@ private final class VerticalMP4WriterEngine: @unchecked Sendable {
             let adjustedPTS = CMTimeSubtract(rawPTS, totalPausedDuration)
 
             if !hasStartedSession {
-                guard assetWriter.startWriting() else { return }
+                // `startWriting()` raises an Objective-C exception when called on a writer whose
+                // status is no longer `.unknown`, so a failed start must never be retried.
+                guard currentFailure == nil, assetWriter.status == .unknown else { return }
+                guard assetWriter.startWriting() else {
+                    recordFailure(fallbackCode: 1004, fallbackMessage: "Unable to start the MP4 writer.")
+                    return
+                }
                 assetWriter.startSession(atSourceTime: adjustedPTS)
                 sessionStartTime = adjustedPTS
                 hasStartedSession = true
+            }
+
+            guard assetWriter.status == .writing else {
+                recordFailure(fallbackCode: 1005, fallbackMessage: "The MP4 writer stopped unexpectedly.")
+                return
             }
 
             guard videoInput.isReadyForMoreMediaData,
@@ -144,26 +182,42 @@ private final class VerticalMP4WriterEngine: @unchecked Sendable {
             let scaleY = targetSize.height / cropRect.height
             let scaled = cropped.transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
 
+            let rec709 = CGColorSpace(name: CGColorSpace.itur_709) ?? CGColorSpaceCreateDeviceRGB()
             ciContext.render(
                 scaled,
                 to: destinationBuffer,
                 bounds: CGRect(origin: .zero, size: targetSize),
-                colorSpace: CGColorSpaceCreateDeviceRGB()
+                colorSpace: rec709
             )
 
-            _ = pixelBufferAdaptor.append(destinationBuffer, withPresentationTime: adjustedPTS)
+            if !pixelBufferAdaptor.append(destinationBuffer, withPresentationTime: adjustedPTS) {
+                recordFailure(fallbackCode: 1006, fallbackMessage: "Could not write a video frame.")
+            }
         }
     }
 
     func appendAudio(sampleBuffer: CMSampleBuffer) {
         writerQueue.sync {
             guard !isFinishing,
-                  !isPaused,
-                  !pauseStartTime.isValid,
                   hasStartedSession,
+                  assetWriter.status == .writing,
                   let audioInput,
                   audioInput.isReadyForMoreMediaData else {
                 return
+            }
+
+            let rawPTS = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
+            if isPaused {
+                if !pauseStartTime.isValid, rawPTS.isValid {
+                    pauseStartTime = rawPTS
+                }
+                return
+            } else if pauseStartTime.isValid, rawPTS.isValid {
+                let delta = CMTimeSubtract(rawPTS, pauseStartTime)
+                if delta.isValid && CMTimeCompare(delta, .zero) > 0 {
+                    totalPausedDuration = CMTimeAdd(totalPausedDuration, delta)
+                }
+                pauseStartTime = .invalid
             }
 
             let bufferToAppend: CMSampleBuffer
@@ -179,31 +233,33 @@ private final class VerticalMP4WriterEngine: @unchecked Sendable {
                 return
             }
 
-            _ = audioInput.append(bufferToAppend)
+            if !audioInput.append(bufferToAppend) {
+                recordFailure(fallbackCode: 1007, fallbackMessage: "Could not write an audio buffer.")
+            }
         }
     }
 
     func finish() async -> Result<URL, Error> {
-        let started: Bool = writerQueue.sync {
+        let readyToFinish: Bool = writerQueue.sync {
             isFinishing = true
-            return hasStartedSession
+            guard hasStartedSession, assetWriter.status == .writing else {
+                if assetWriter.status == .unknown || assetWriter.status == .writing {
+                    assetWriter.cancelWriting()
+                }
+                return false
+            }
+            videoInput.markAsFinished()
+            audioInput?.markAsFinished()
+            return true
         }
 
-        guard started else {
-            assetWriter.cancelWriting()
-            return .failure(NSError(
-                domain: "com.crispvanelabs.stelrim.capture",
-                code: 1002,
-                userInfo: [NSLocalizedDescriptionKey: "No video frames were captured."]
-            ))
+        guard readyToFinish else {
+            return .failure(currentFailure ?? assetWriter.error ?? Self.makeError(1002, "No video frames were captured."))
         }
-
-        videoInput.markAsFinished()
-        audioInput?.markAsFinished()
 
         return await withCheckedContinuation { continuation in
-            assetWriter.finishWriting { [weak self] in
-                guard let self else { return }
+            // Strong capture: the continuation must be resumed exactly once on every path.
+            assetWriter.finishWriting { [self] in
                 if self.assetWriter.status == .completed {
                     continuation.resume(returning: .success(self.tempOutputURL))
                 } else {
@@ -216,6 +272,16 @@ private final class VerticalMP4WriterEngine: @unchecked Sendable {
                 }
             }
         }
+    }
+
+    func cancelAndCleanup() {
+        writerQueue.sync {
+            isFinishing = true
+            if assetWriter.status == .writing {
+                assetWriter.cancelWriting()
+            }
+        }
+        try? FileManager.default.removeItem(at: tempOutputURL)
     }
 
     private static func offsetSampleBuffer(_ sampleBuffer: CMSampleBuffer, by offset: CMTime) -> CMSampleBuffer? {
@@ -253,9 +319,27 @@ private final class CaptureSampleBufferDelegate: NSObject,
     AVCaptureAudioDataOutputSampleBufferDelegate,
     @unchecked Sendable
 {
-    var activeWriter: VerticalMP4WriterEngine?
-    var isAudioMuted: Bool = false
+    private struct SharedState {
+        var writer: VerticalMP4WriterEngine?
+        var isAudioMuted = false
+    }
+
+    /// Read on the video queue and the audio queue, written from the main actor.
+    private let shared = OSAllocatedUnfairLock(initialState: SharedState())
+
+    var activeWriter: VerticalMP4WriterEngine? {
+        get { shared.withLock { $0.writer } }
+        set { shared.withLock { $0.writer = newValue } }
+    }
+
+    var isAudioMuted: Bool {
+        get { shared.withLock { $0.isAudioMuted } }
+        set { shared.withLock { $0.isAudioMuted = newValue } }
+    }
+
+    /// Assigned once before the capture session starts; never mutated afterwards.
     var onAudioLevelUpdate: (@Sendable (Double) -> Void)?
+    /// Touched only on the audio delegate queue.
     private var lastMeterUpdate: CFAbsoluteTime = 0
 
     func captureOutput(
@@ -266,15 +350,16 @@ private final class CaptureSampleBufferDelegate: NSObject,
         if output is AVCaptureVideoDataOutput {
             activeWriter?.appendVideo(sampleBuffer: sampleBuffer)
         } else if output is AVCaptureAudioDataOutput {
+            let (writer, muted) = shared.withLock { ($0.writer, $0.isAudioMuted) }
             let now = CFAbsoluteTimeGetCurrent()
             if now - lastMeterUpdate >= 0.06 {
                 lastMeterUpdate = now
-                let level = isAudioMuted ? 0.0 : AudioLevelCalculator.normalizedLevel(from: sampleBuffer)
+                let level = muted ? 0.0 : AudioLevelCalculator.normalizedLevel(from: sampleBuffer)
                 onAudioLevelUpdate?(level)
             }
 
-            if !isAudioMuted {
-                activeWriter?.appendAudio(sampleBuffer: sampleBuffer)
+            if !muted {
+                writer?.appendAudio(sampleBuffer: sampleBuffer)
             }
         }
     }
@@ -315,9 +400,7 @@ public final class VerticalCaptureController: ObservableObject {
             userDefaults.set(audioSettings.channelMode.rawValue, forKey: Self.audioChannelKey)
             userDefaults.set(audioSettings.isMuted, forKey: Self.audioMutedKey)
             let muted = audioSettings.isMuted
-            audioQueue.async { [sampleDelegate] in
-                sampleDelegate.isAudioMuted = muted
-            }
+            sampleDelegate.isAudioMuted = muted
             if muted {
                 liveAudioLevel = 0.0
             }
@@ -349,6 +432,8 @@ public final class VerticalCaptureController: ObservableObject {
     private var cancellables: Set<AnyCancellable> = []
     private var reactionObservation: NSKeyValueObservation?
     private var hasBootstrappedSession = false
+    private var hasCleanedOrphanedTempFiles = false
+    private static let tempFilePrefix = "stelrim-temp-"
 
     public init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
@@ -381,6 +466,90 @@ public final class VerticalCaptureController: ObservableObject {
         }
 
         bindAutoSwitchObservers()
+        bindCaptureFailureObservers()
+    }
+
+    /// Stops and saves the take when the recording camera disappears, and surfaces session runtime errors,
+    /// instead of leaving the UI "recording" with no frames arriving.
+    private func bindCaptureFailureObservers() {
+        NotificationCenter.default.publisher(for: AVCaptureDevice.wasDisconnectedNotification)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] notification in
+                guard let self, self.isRecording,
+                      let disconnectedID = (notification.object as? AVCaptureDevice)?.uniqueID,
+                      disconnectedID == self.selectedCameraID else {
+                    return
+                }
+                Task { @MainActor [weak self] in
+                    await self?.stopRecordingAndSave()
+                    self?.errorMessage = "The camera was disconnected, so the recording was stopped and saved."
+                }
+            }
+            .store(in: &cancellables)
+
+        NotificationCenter.default.publisher(for: AVCaptureSession.wasInterruptedNotification, object: session)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                if self.isRecording {
+                    Task { @MainActor [weak self] in
+                        await self?.stopRecordingAndSave()
+                        self?.errorMessage = "Capture session was interrupted, so the recording was stopped and saved."
+                    }
+                } else {
+                    self.statusMessage = "Camera session interrupted."
+                }
+            }
+            .store(in: &cancellables)
+
+        NotificationCenter.default.publisher(for: AVCaptureSession.runtimeErrorNotification, object: session)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] notification in
+                guard let self else { return }
+                let description = (notification.userInfo?[AVCaptureSessionErrorKey] as? NSError)?.localizedDescription
+                    ?? "Unknown capture error."
+                if self.isRecording {
+                    Task { @MainActor [weak self] in
+                        await self?.stopRecordingAndSave()
+                        self?.errorMessage = "Capture session error (\(description)). The recording was stopped and saved."
+                    }
+                } else {
+                    self.errorMessage = "Capture session error: \(description)"
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Releases the camera and microphone while no window is showing the preview (privacy indicator off).
+    /// A recording in progress is never interrupted.
+    public func suspendPreviewIfIdle() {
+        guard !isRecording else { return }
+        let session = self.session
+        captureQueue.async {
+            if session.isRunning {
+                session.stopRunning()
+            }
+        }
+    }
+
+    /// Removes recordings abandoned in the sandbox temporary directory by a crash or force quit.
+    private func cleanOrphanedTempFilesOnce() {
+        guard !hasCleanedOrphanedTempFiles, !isRecording else { return }
+        hasCleanedOrphanedTempFiles = true
+        let fileManager = FileManager.default
+        let cutoff = Date().addingTimeInterval(-24 * 60 * 60)
+        guard let entries = try? fileManager.contentsOfDirectory(
+            at: fileManager.temporaryDirectory,
+            includingPropertiesForKeys: [.contentModificationDateKey]
+        ) else {
+            return
+        }
+        for url in entries where url.lastPathComponent.hasPrefix(Self.tempFilePrefix) && url.pathExtension == "mp4" {
+            let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            if let modified, modified < cutoff {
+                try? fileManager.removeItem(at: url)
+            }
+        }
     }
 
     private func bindAutoSwitchObservers() {
@@ -497,6 +666,7 @@ public final class VerticalCaptureController: ObservableObject {
     public func bootstrapCameraSession() async {
         errorMessage = nil
         hasBootstrappedSession = true
+        cleanOrphanedTempFilesOnce()
         refreshMicMode()
 
         let cameraAuthorized = await discoveryService.requestAccessIfNeeded()
@@ -559,18 +729,63 @@ public final class VerticalCaptureController: ObservableObject {
     public func reapplyFrameRate() {
         guard !isRecording, let cameraID = selectedCameraID else { return }
         let targetFPS = settings.frameRate.rawValue
+        let desiredShortSide = settings.resolution.height
         captureQueue.async {
             guard let device = AVCaptureDevice(uniqueID: cameraID) else { return }
-            try? device.lockForConfiguration()
-            let desiredDuration = CMTime(value: 1, timescale: CMTimeScale(targetFPS))
-            let supportsRate = device.activeFormat.videoSupportedFrameRateRanges.contains { range in
+            Self.applyFormatAndFrameRate(targetFPS: targetFPS, desiredSourceHeight: desiredShortSide, to: device)
+        }
+    }
+
+    /// Selects the best camera format supporting `targetFPS` (preferring native 4K/1080p capture without unnecessary downscaling)
+    /// and sets a fixed frame duration only while the device configuration lock is actually held.
+    nonisolated private static func applyFormatAndFrameRate(
+        targetFPS: Int,
+        desiredSourceHeight: Int,
+        to device: AVCaptureDevice
+    ) {
+        do {
+            try device.lockForConfiguration()
+        } catch {
+            return
+        }
+        defer { device.unlockForConfiguration() }
+
+        let matchingFormats = device.formats.filter { format in
+            let mediaSubType = CMFormatDescriptionGetMediaSubType(format.formatDescription)
+            guard mediaSubType != kCVPixelFormatType_422YpCbCr8_yuvs else { return true }
+            return format.videoSupportedFrameRateRanges.contains { range in
                 Double(targetFPS) >= range.minFrameRate && Double(targetFPS) <= range.maxFrameRate
             }
-            if supportsRate {
-                device.activeVideoMinFrameDuration = desiredDuration
-                device.activeVideoMaxFrameDuration = desiredDuration
+        }
+
+        // For 9:16 vertical crop from a landscape camera, source height bounds vertical resolution (e.g. 2160h for 4K, 1080h for 1080p).
+        let targetCaptureHeight = min(desiredSourceHeight, 2160)
+        let bestFormat = matchingFormats.max { lhs, rhs in
+            let lhsDim = CMVideoFormatDescriptionGetDimensions(lhs.formatDescription)
+            let rhsDim = CMVideoFormatDescriptionGetDimensions(rhs.formatDescription)
+            let lhsMeets = Int(lhsDim.height) >= targetCaptureHeight
+            let rhsMeets = Int(rhsDim.height) >= targetCaptureHeight
+            if lhsMeets != rhsMeets {
+                return !lhsMeets && rhsMeets
             }
-            device.unlockForConfiguration()
+            if lhsMeets && rhsMeets {
+                // Both meet target height -> prefer the smallest format that still meets target to avoid wasted bandwidth.
+                return (Int(lhsDim.width) * Int(lhsDim.height)) > (Int(rhsDim.width) * Int(rhsDim.height))
+            }
+            return (Int(lhsDim.width) * Int(lhsDim.height)) < (Int(rhsDim.width) * Int(rhsDim.height))
+        }
+
+        if let bestFormat, bestFormat != device.activeFormat {
+            device.activeFormat = bestFormat
+        }
+
+        let desiredDuration = CMTime(value: 1, timescale: CMTimeScale(targetFPS))
+        let supportsRate = device.activeFormat.videoSupportedFrameRateRanges.contains { range in
+            Double(targetFPS) >= range.minFrameRate && Double(targetFPS) <= range.maxFrameRate
+        }
+        if supportsRate {
+            device.activeVideoMinFrameDuration = desiredDuration
+            device.activeVideoMaxFrameDuration = desiredDuration
         }
     }
 
@@ -582,15 +797,14 @@ public final class VerticalCaptureController: ObservableObject {
         let unfinishedWriter = activeWriter
         activeWriter = nil
         let session = self.session
+        sampleDelegate.activeWriter = nil
         captureQueue.sync {
-            self.sampleDelegate.activeWriter = nil
             if session.isRunning {
                 session.stopRunning()
             }
         }
-        if let unfinishedWriter {
-            try? FileManager.default.removeItem(at: unfinishedWriter.tempOutputURL)
-        }
+        audioQueue.sync {}
+        unfinishedWriter?.cancelAndCleanup()
     }
 
     public func selectMicrophone(_ microphoneID: String) {
@@ -610,9 +824,17 @@ public final class VerticalCaptureController: ObservableObject {
             return
         }
 
+        let minimumFreeBytes: Int64 = (settings.resolution == .p4K) ? 300 * 1024 * 1024 : 100 * 1024 * 1024
+        if let availableBytes = (try? FileManager.default.temporaryDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage,
+           availableBytes < minimumFreeBytes {
+            let neededMB = minimumFreeBytes / (1024 * 1024)
+            errorMessage = "Low disk space: free at least \(neededMB) MB before starting a \(settings.resolution.rawValue) recording."
+            return
+        }
+
         errorMessage = nil
         let tempURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("stelrim-temp-\(UUID().uuidString).mp4")
+            .appendingPathComponent("\(Self.tempFilePrefix)\(UUID().uuidString).mp4")
 
         let shouldIncludeAudio = (
             microphoneDiscoveryService.authorizationState == .authorized
@@ -628,9 +850,7 @@ public final class VerticalCaptureController: ObservableObject {
                 includeAudio: shouldIncludeAudio
             )
             activeWriter = writer
-            captureQueue.sync {
-                self.sampleDelegate.activeWriter = writer
-            }
+            sampleDelegate.activeWriter = writer
 
             isRecording = true
             isPaused = false
@@ -644,7 +864,13 @@ public final class VerticalCaptureController: ObservableObject {
             recordingTimer?.invalidate()
             recordingTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
                 Task { @MainActor in
-                    guard let self, self.isRecording, !self.isPaused, let start = self.currentSegmentStartDate else { return }
+                    guard let self, self.isRecording else { return }
+                    if self.activeWriter?.currentFailure != nil {
+                        // Disk full, encoder failure or lost volume: stop now instead of "recording" nothing.
+                        await self.stopRecordingAndSave()
+                        return
+                    }
+                    guard !self.isPaused, let start = self.currentSegmentStartDate else { return }
                     self.elapsedSeconds = self.accumulatedActiveSeconds + Date().timeIntervalSince(start)
                 }
             }
@@ -685,9 +911,9 @@ public final class VerticalCaptureController: ObservableObject {
 
         let finishedWriter = activeWriter
         activeWriter = nil
-        captureQueue.sync {
-            self.sampleDelegate.activeWriter = nil
-        }
+        sampleDelegate.activeWriter = nil
+        captureQueue.sync {}
+        audioQueue.sync {}
 
         guard let writer = finishedWriter else { return }
         statusMessage = "Saving Fast Start MP4 to \(saveDestinationManager.displayFolderName)…"
@@ -701,16 +927,19 @@ public final class VerticalCaptureController: ObservableObject {
                     fileName: Self.defaultFileName()
                 )
                 lastSavedVideoURL = destinationURL
-                statusMessage = "Saved \(destinationURL.lastPathComponent) in \(saveDestinationManager.displayFolderName)"
+                let folderName = destinationURL.deletingLastPathComponent().lastPathComponent
+                statusMessage = "Saved \(destinationURL.lastPathComponent) in \(folderName)"
                 errorMessage = nil
             } catch {
-                try? FileManager.default.removeItem(at: tempURL)
-                errorMessage = "Could not save MP4: \(error.localizedDescription)"
-                statusMessage = "Save failed."
+                // Never delete a finished take because the destination was unavailable: keep it and
+                // let the user recover it (it is removed automatically only after 24 hours).
+                lastSavedVideoURL = tempURL
+                errorMessage = "Could not save MP4: \(error.localizedDescription) The finished recording was kept — use Reveal Last Video in Finder to recover it."
+                statusMessage = "Save failed. Recording kept in temporary storage."
             }
         case .failure(let error):
             try? FileManager.default.removeItem(at: writer.tempOutputURL)
-            errorMessage = error.localizedDescription
+            errorMessage = "Recording failed: \(error.localizedDescription)"
             statusMessage = "Recording stopped."
         }
 
@@ -726,6 +955,7 @@ public final class VerticalCaptureController: ObservableObject {
 
     private func configureVideoInput(for cameraID: String) {
         let targetFPS = settings.frameRate.rawValue
+        let desiredShortSide = settings.resolution.height
         let session = self.session
         let videoOutput = self.videoOutput
         let sampleDelegate = self.sampleDelegate
@@ -755,16 +985,11 @@ public final class VerticalCaptureController: ObservableObject {
                     session.addInput(input)
                 }
 
-                try? device.lockForConfiguration()
-                let desiredDuration = CMTime(value: 1, timescale: CMTimeScale(targetFPS))
-                let supportsRate = device.activeFormat.videoSupportedFrameRateRanges.contains { range in
-                    Double(targetFPS) >= range.minFrameRate && Double(targetFPS) <= range.maxFrameRate
-                }
-                if supportsRate {
-                    device.activeVideoMinFrameDuration = desiredDuration
-                    device.activeVideoMaxFrameDuration = desiredDuration
-                }
-                device.unlockForConfiguration()
+                Self.applyFormatAndFrameRate(
+                    targetFPS: targetFPS,
+                    desiredSourceHeight: desiredShortSide,
+                    to: device
+                )
 
                 if !session.outputs.contains(videoOutput) {
                     videoOutput.alwaysDiscardsLateVideoFrames = true

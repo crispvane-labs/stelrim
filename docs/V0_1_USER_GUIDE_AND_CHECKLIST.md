@@ -1,4 +1,6 @@
-# Stelrim — User Guide & Structured Tester Checklist (`v0.1 Prototype`)
+# Stelrim — Historical Prototype User Guide & Checklist (`v0.1.0` — Superseded)
+
+> **Status: SUPERSEDED HISTORICAL PROVENANCE.** This file records the early `v0.1.0` prototype milestone (`2026-12-17`). For the current `1.0.0` Release Candidate user guide and verification checklist, see `docs/V1_0_RC_USER_GUIDE_AND_CHECKLIST.md`.
 
 **Build Version:** `0.1.0 (1)`  
 **Target Platform & OS Version:** `macOS 27.2+` (Apple Silicon `arm64`, App Sandbox enabled)  

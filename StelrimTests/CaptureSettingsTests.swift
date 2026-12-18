@@ -48,6 +48,11 @@ final class CaptureSettingsTests: XCTestCase {
         XCTAssertEqual(compression?[AVVideoAverageBitRateKey] as? Int, 45_000_000)
         XCTAssertEqual(compression?[AVVideoExpectedSourceFrameRateKey] as? Int, 60)
         XCTAssertEqual(compression?[AVVideoMaxKeyFrameIntervalKey] as? Int, 120)
+
+        let colorProps = dict[AVVideoColorPropertiesKey] as? [String: Any]
+        XCTAssertEqual(colorProps?[AVVideoColorPrimariesKey] as? String, AVVideoColorPrimaries_ITU_R_709_2)
+        XCTAssertEqual(colorProps?[AVVideoTransferFunctionKey] as? String, AVVideoTransferFunction_ITU_R_709_2)
+        XCTAssertEqual(colorProps?[AVVideoYCbCrMatrixKey] as? String, AVVideoYCbCrMatrix_ITU_R_709_2)
     }
 
     func testCenterCropRectFromLandscape1080pProducesExactCentered9By16() {
@@ -94,10 +99,72 @@ final class CaptureSettingsTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let manager = SaveDestinationManager(userDefaults: defaults)
-        XCTAssertEqual(manager.displayFolderName, "Documents/Stelrim")
+        XCTAssertEqual(manager.displayFolderName, SaveDestinationManager.defaultDisplayName)
+        XCTAssertTrue(manager.displayFolderName.hasSuffix("Documents/Stelrim"))
 
         let defaultURL = SaveDestinationManager.defaultDocumentsStelrimURL()
         XCTAssertEqual(defaultURL.lastPathComponent, "Stelrim")
         XCTAssertEqual(defaultURL.deletingLastPathComponent().lastPathComponent, "Documents")
+    }
+
+    @MainActor
+    func testSaveNeverOverwritesExistingFileAndFallsBackWhenBookmarkIsUnusable() throws {
+        let fileManager = FileManager.default
+        let scratch = fileManager.temporaryDirectory
+            .appendingPathComponent("stelrim-tests-\(UUID().uuidString)", isDirectory: true)
+        try fileManager.createDirectory(at: scratch, withIntermediateDirectories: true)
+        defer { try? fileManager.removeItem(at: scratch) }
+
+        // Unique naming: an existing file is never replaced.
+        let existing = scratch.appendingPathComponent("Clip.mp4")
+        try Data("first".utf8).write(to: existing)
+        let unique = SaveDestinationManager.uniqueDestinationURL(in: scratch, fileName: "Clip.mp4")
+        XCTAssertEqual(unique.lastPathComponent, "Clip-2.mp4")
+        XCTAssertEqual(try Data(contentsOf: existing), Data("first".utf8))
+
+        // An unusable bookmark must not lose the recording: it falls back to the default folder.
+        let suiteName = "com.crispvanelabs.stelrim.tests.savefallback.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        defaults.set(Data("not-a-bookmark".utf8), forKey: SaveDestinationManager.bookmarkStorageKey)
+        defaults.set("Missing/Folder", forKey: SaveDestinationManager.displayNameStorageKey)
+
+        let manager = SaveDestinationManager(userDefaults: defaults)
+        let temp = scratch.appendingPathComponent("take.mp4")
+        try Data("take".utf8).write(to: temp)
+        let fileName = "Stelrim-Test-\(UUID().uuidString).mp4"
+
+        let defaultDirectory = SaveDestinationManager.defaultDocumentsStelrimURL()
+        let defaultDirectoryExisted = fileManager.fileExists(atPath: defaultDirectory.path)
+
+        let saved = try manager.saveFinalizedFile(from: temp, fileName: fileName)
+        defer {
+            try? fileManager.removeItem(at: saved)
+            if !defaultDirectoryExisted {
+                // Leave no trace: remove the default folder only if this test created it.
+                try? fileManager.removeItem(at: defaultDirectory)
+            }
+        }
+
+        XCTAssertEqual(saved.deletingLastPathComponent().lastPathComponent, "Stelrim")
+        XCTAssertEqual(try Data(contentsOf: saved), Data("take".utf8))
+        XCTAssertFalse(fileManager.fileExists(atPath: temp.path))
+        XCTAssertNotNil(manager.lastErrorMessage)
+    }
+
+    @MainActor
+    func testSaveDestinationManagerRejectsPathLikeFileNames() throws {
+        let suiteName = "com.crispvanelabs.stelrim.tests.pathcheck.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let manager = SaveDestinationManager(userDefaults: defaults)
+        let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("stelrim-path-test-\(UUID().uuidString).mp4")
+        try Data("test".utf8).write(to: temporary)
+        defer { try? FileManager.default.removeItem(at: temporary) }
+
+        XCTAssertThrowsError(try manager.saveFinalizedFile(from: temporary, fileName: "../escape.mp4"))
+        XCTAssertThrowsError(try manager.saveFinalizedFile(from: temporary, fileName: "sub/clip.mp4"))
+        XCTAssertThrowsError(try manager.saveFinalizedFile(from: temporary, fileName: ""))
     }
 }

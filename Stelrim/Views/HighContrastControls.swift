@@ -197,6 +197,7 @@ public struct StelrimSegmentedControl<SelectionValue: Hashable>: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(active ? .isSelected : [])
             }
         }
         .opacity(isEnabled ? 1.0 : 0.45)
@@ -245,9 +246,11 @@ public struct StelrimCheckboxToggleStyle: ToggleStyle {
                 configuration.label
                     .foregroundStyle(.primary)
             }
+            .frame(minHeight: 24)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(configuration.isOn ? "Checked" : "Unchecked")
         .opacity(isEnabled ? 1.0 : 0.45)
     }
 }

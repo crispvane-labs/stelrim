@@ -26,7 +26,16 @@ struct StelrimApp: App {
             .onAppear {
                 themeManager.applyToApplication()
                 appDelegate.reopenHandler = {
-                    openWindow(id: "main")
+                    showMainWindow()
+                }
+                appDelegate.willTerminateHandler = {
+                    captureController.teardownOnTermination()
+                }
+                appDelegate.isRecordingProvider = {
+                    captureController.isRecording
+                }
+                appDelegate.finishRecordingBeforeTermination = {
+                    await captureController.stopRecordingAndSave()
                 }
                 if let mainMenu = NSApp.mainMenu {
                     MenuBarCoordinator.sortTopLevelMenusAlphabetically(in: mainMenu)
@@ -111,9 +120,22 @@ struct StelrimApp: App {
 
             CommandGroup(after: .windowArrangement) {
                 Button("Show Main Window") {
-                    openWindow(id: "main")
+                    showMainWindow()
                 }
             }
+        }
+    }
+
+    /// Brings the existing main window forward instead of opening a second one that would share the
+    /// same capture session (`openWindow(id:)` on a `WindowGroup` always creates a new window).
+    private func showMainWindow() {
+        if let existing = NSApp.windows.first(where: { $0.canBecomeMain && ($0.isVisible || $0.isMiniaturized) }) {
+            if existing.isMiniaturized {
+                existing.deminiaturize(nil)
+            }
+            existing.makeKeyAndOrderFront(nil)
+        } else {
+            openWindow(id: "main")
         }
     }
 
@@ -151,7 +173,7 @@ struct StelrimApp: App {
             reloadAppView()
         }
         shortcutManager.registerHandler(for: .showMainWindow) {
-            openWindow(id: "main")
+            showMainWindow()
         }
         shortcutManager.registerHandler(for: .switchAppTheme) {
             themeManager.toggleLightDarkMode()

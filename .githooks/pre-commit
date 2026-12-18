@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Zero-PII, local-path, and secret pre-commit guard for Stelrim
+# Zero-PII, local-path, certificate, and secret pre-commit guard for Stelrim
 staged_files=$(git diff --cached --name-only --diff-filter=ACM)
 if [[ -z "${staged_files}" ]]; then
   exit 0
@@ -9,15 +9,28 @@ fi
 
 fail=0
 while IFS= read -r file; do
+  # Block sensitive credential / signing files by extension or name
+  case "${file}" in
+    *.env|.env*|*.p8|*.p12|*.pfx|*.mobileprovision|*.cer|*.jks|*.keystore)
+      echo "BLOCKED [pre-commit]: Forbidden credential or signing file staged: ${file}"
+      fail=1
+      continue
+      ;;
+  esac
+
   [[ -f "${file}" ]] || continue
+  # Skip self-matching inside this hook script
+  [[ "${file}" == ".githooks/pre-commit" ]] && continue
+
   # Block local OS user home paths
   if grep -En '(/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|C:\\Users\\)' "${file}" >/dev/null 2>&1; then
     echo "BLOCKED [pre-commit]: Local filesystem user path detected in ${file}"
     fail=1
   fi
-  # Block common API keys and private key headers
-  if grep -En '(AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|gsk_[A-Za-z0-9]{20,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)' "${file}" >/dev/null 2>&1; then
-    echo "BLOCKED [pre-commit]: Potential secret or private key detected in ${file}"
+
+  # Block API keys, GitHub tokens, private key headers, and personal Apple signing identities
+  if grep -En '(AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|gsk_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|Apple (Development|Distribution): [A-Z]|Developer ID Application: [A-Z])' "${file}" >/dev/null 2>&1; then
+    echo "BLOCKED [pre-commit]: Potential secret, token, private key, or personal signing identity detected in ${file}"
     fail=1
   fi
 done <<< "${staged_files}"
