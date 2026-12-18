@@ -1,0 +1,60 @@
+name: macOS CI & SLSA Provenance
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify least-privilege entitlements (zero network.client, bookmarks.app-scope enabled)
+        run: |
+          if grep -q "com.apple.security.network.client" Stelrim/Stelrim.entitlements; then
+            echo "ERROR: Unused com.apple.security.network.client entitlement detected"
+            exit 1
+          fi
+          grep -q "com.apple.security.app-sandbox" Stelrim/Stelrim.entitlements
+          grep -q "com.apple.security.files.bookmarks.app-scope" Stelrim/Stelrim.entitlements
+
+      - name: Run Xcode Unit Tests
+        run: |
+          xcodebuild \
+            -project Stelrim.xcodeproj \
+            -scheme Stelrim \
+            -configuration Debug \
+            -destination 'platform=macOS,arch=arm64' \
+            CODE_SIGNING_ALLOWED=NO \
+            test
+
+      - name: Build Release App Bundle
+        run: |
+          xcodebuild \
+            -project Stelrim.xcodeproj \
+            -scheme Stelrim \
+            -configuration Release \
+            -destination 'platform=macOS,arch=arm64' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="-" \
+            build
+          mkdir -p build/artifacts
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/DerivedData/Build/Products/Release/Stelrim.app \
+            build/artifacts/Stelrim-macOS-arm64.zip
+
+      - name: Generate SLSA Build Provenance Attestation
+        if: github.event_name == 'push'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: build/artifacts/Stelrim-macOS-arm64.zip

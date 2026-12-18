@@ -1,15 +1,19 @@
-# Support & Security Contact — Stelrim
+# Stelrim Support
 
-**Target Public URL (Staged):** `crispvanelabs.com/stelrim/support`
+**Target URL:** `https://crispvanelabs.com/stelrim/support`  
+**Version:** `1.0.0`
 
 ## Getting Help
-- **In-App Guides:** Open **Help → Features and Usage guide** or **Help → Search Operator & Command Reference** inside Stelrim.
-- **Documentation:** Visit `crispvanelabs.com/stelrim/docs` for setup guides covering cameras, microphones, AirPods, ordered BYOK AI API keys, and local network camera bridges.
+
+- **In-App Guide:** Open **Help → Features and Usage guide** inside Stelrim.
+- **Documentation:** Visit `https://crispvanelabs.com/stelrim/docs` for setup instructions covering cameras, microphones, AirPods, macOS Mic Mode Voice Isolation, custom save folders, and keyboard shortcuts.
 
 ## Common Troubleshooting
-1. **Camera or Microphone Permission Denied:** Open macOS **System Settings → Privacy & Security → Camera** (and **Microphone**) and enable **Stelrim**.
-2. **AI Captions Blocked (`No consented AI API keys are ready`):** Open **Settings → Manage AI API Keys & Consent…** (`⇧⌘K`), add a free or paid API key, and click **Grant Consent** for that provider.
-3. **Amazon Ring / IP Cameras:** Ring does not expose a public local RTSP stream. Connect Ring cameras cleanly by running a local Homebridge or Scrypted bridge on your LAN and adding its local `.m3u8` HLS URL inside **Network / Ring Bridge Cameras…**.
 
-## Coordinated Security Disclosure (EU CRA Art. 14)
-Do **not** post security vulnerabilities publicly. Report vulnerabilities privately via the official Stelrim security advisory channel with your macOS version, Stelrim version, and minimal reproduction steps. Critical/actively exploited reports are acknowledged within **24 hours**; standard reports within **72 hours**.
+1. **Camera or Microphone Not Visible:** Open **System Settings → Privacy & Security → Camera / Microphone** and confirm Stelrim is enabled, then click **Refresh Devices** inside **Settings → Preferred Camera & Microphone…**.
+2. **macOS Voice Isolation / Camera Effects:** While Stelrim's live preview is active, click the green video/orange mic menu bar icon in macOS to toggle Voice Isolation, Centre Stage, Portrait, Studio Light, or Reactions.
+3. **Custom Save Folder Permission:** If you moved or unmounted an external/cloud drive, click **Choose Folder…** in Stelrim to re-select your destination folder.
+
+## Security & Vulnerability Reporting
+
+Follow the coordinated disclosure policy in `SECURITY.md` (24-hour acknowledgement for critical vulnerabilities, 72-hour initial response for standard reports, aligned with EU CRA Article 14). Never include personal data or credentials in bug reports.

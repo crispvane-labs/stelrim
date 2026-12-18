@@ -1,28 +1,28 @@
-# Privacy Policy — Stelrim
+# Stelrim Privacy Policy
 
-**Target Public URL (Staged):** `crispvanelabs.com/stelrim/privacy`  
-**Effective Date:** `2026-12-18`  
-**Publisher:** CrispVane Labs / Stelrim Contributors
+**Target URL:** `https://crispvanelabs.com/stelrim/privacy`  
+**Effective Date:** 18 December 2026  
+**Version:** `1.0.0`
 
-## 1. Local-First, Zero-PII Design
-Stelrim is a native macOS application designed to record 9:16 vertical videos locally on your Mac. Stelrim does **not** require a user account, does **not** run third-party analytics or advertising trackers, and does **not** collect or store Personal Identifying Information (PII) on publisher-operated servers.
+## 1. 100% Local-First, Zero-PII Design
 
-## 2. Data Stored Strictly on Your Mac
-- **Video & Audio Recordings:** Saved exclusively to folders you choose via macOS Save dialogs.
-- **App Preferences & Local Search Index:** Stored inside your Mac's App Sandbox container (`UserDefaults`). You can clear your local Shorts search index at any time inside Stelrim.
-- **User-Supplied AI API Keys (Bring Your Own Key):** Stored exclusively in **macOS Keychain** (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`). Deleting a key row in Stelrim permanently deletes the secret from macOS Keychain and clears it from memory.
+Stelrim is an offline macOS 9:16 vertical video recorder designed so your personal data and recordings never leave your Mac through the app:
 
-## 3. Third-Party AI Captioning & Explicit Consent (Apple Guideline 5.1.2(i))
-- Stelrim never transmits video, audio, or text to any external AI service by default.
-- When you choose to generate AI captions with your own API key, Stelrim extracts **only the compressed narration audio track** (never your video frames) and sends it directly from your Mac to the specific third-party AI provider you configured (such as Google Gemini API, Groq Whisper API, OpenAI Whisper API, or a custom OpenAI-compatible endpoint).
-- Before any audio leaves your Mac, Stelrim displays an explicit disclosure naming that exact third-party AI provider and requires your affirmative opt-in consent.
-- You may revoke consent for any or all providers—or delete your API keys—at any time in **Settings → Manage AI API Keys & Consent…**.
+- **No Accounts or Sign-In:** Stelrim does not require registration or user accounts.
+- **No Network Access:** Stelrim does not request the macOS network client entitlement and sends **zero** data over the internet.
+- **No Tracking or Analytics:** Zero analytics SDKs, zero ad trackers, zero telemetry (`NSPrivacyTracking = false`, `NSPrivacyCollectedDataTypes = []`).
 
-## 4. Regulatory Disclosures (Australia, EU & International)
-- **Australian Privacy Act 1988 (APP 1.7–1.9 Automated Decision-Making):** Stelrim does **not** use personal information in any computer program to make or substantially assist automated decisions affecting individual rights or interests.
-- **Australian Consumer Law (ACL):** Nothing in this policy excludes, restricts, or modifies any non-excludable consumer guarantee or statutory right under applicable law.
-- **EU AI Act Article 50:** AI-generated captions are explicitly labeled (`AI-Generated`) in Stelrim.
-- **GDPR / UK GDPR / CCPA-CPRA:** Because Stelrim operates locally with zero publisher-operated servers, no remote personal profile exists to access, sell, or delete.
+## 2. Local Data Handled on Your Mac
 
-## 5. Contact
-For privacy questions or security reports, visit `crispvanelabs.com/stelrim/support`.
+- **Camera & Microphone:** Used only while Stelrim is open to render the live 9:16 preview and record local `.mp4` files.
+- **Recorded Videos:** Saved to `Documents/Stelrim` or any folder you explicitly select (such as iCloud Drive, Google Drive, Dropbox, or OneDrive).
+- **Local Preferences (`UserDefaults` — `CA92.1`):** Stores your recording presets, preferred camera/microphone IDs, custom keyboard shortcuts, theme choice, and security-scoped bookmark for your chosen save folder.
+
+## 3. Compliance
+
+- **Australian Privacy Act 1988 (APPs):** Zero personal information collected or disclosed by the developer; no automated decision-making (APP 1.7–1.9).
+- **GDPR / UK GDPR / CCPA / CPRA / COPPA:** Zero personal data collected, sold, or shared.
+
+## 4. Support
+
+Questions? Visit `https://crispvanelabs.com/stelrim/support`.

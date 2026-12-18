@@ -1,18 +1,26 @@
-# Security Policy — Stelrim
+# Security Policy
 
 ## Supported Versions
 
-Security patches are provided for the latest published release of Stelrim on macOS.
+| Version | Supported |
+| :--- | :--- |
+| `1.0.x` | Yes |
 
-## Reporting a Vulnerability (Coordinated Disclosure)
+## Security Architecture
 
-Please **do not** disclose security vulnerabilities in public issues or store reviews.
+- **Strict macOS App Sandbox & Hardened Runtime:** Stelrim runs sandboxed with least-privilege entitlements (`camera`, `audio-input`, `files.user-selected.read-write`, `files.bookmarks.app-scope`) and **no network client entitlement**.
+- **Zero Third-Party Dependencies:** Built exclusively with native Apple system frameworks (`SwiftUI`, `AppKit`, `AVFoundation`, `CoreMedia`, `CoreVideo`).
+- **Zero-PII Local Storage:** No user accounts, no cloud endpoints, and no secrets stored on disk.
 
-1. Report vulnerabilities privately via **GitHub Private Vulnerability Reporting** (`Security` -> `Advisories` -> `Report a vulnerability`) in the official `crispvane-labs` Stelrim repository, or via `crispvanelabs.com/stelrim/support`.
-2. Include the affected Stelrim version, macOS version, minimal reproduction steps, and potential impact.
-3. Never include real API keys, Keychain exports, or personal data in vulnerability reports.
+## Reporting a Vulnerability (EU CRA Article 14 Aligned)
 
-## Response & EU CRA Article 14 Timelines
+Please do **not** open a public issue for security vulnerabilities.
 
-- **Acknowledgement:** Within **24 hours** for actively exploited or critical vulnerabilities (supporting EU Cyber Resilience Act Article 14 early-warning timelines) and within **72 hours** for standard reports.
-- **Remediation:** Confirmed vulnerabilities are patched on a priority release track, audited for zero regressions and zero PII, and published with updated signed builds and CycloneDX/SPDX SBOM metadata.
+1. Use **GitHub Private Vulnerability Reporting** (Security Advisories) on the official repository, or contact support via `https://crispvanelabs.com/stelrim/support`.
+2. Include steps to reproduce, affected macOS version, Stelrim version, and impact assessment.
+3. Never include personal data or credentials in vulnerability reports.
+
+### Response Targets
+
+- **Critical / Actively Exploited Vulnerabilities:** Acknowledgement within **24 hours**.
+- **Standard Vulnerabilities:** Initial triage and response within **72 hours**.

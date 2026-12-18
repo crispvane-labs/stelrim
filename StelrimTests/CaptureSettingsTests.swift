@@ -71,4 +71,33 @@ final class CaptureSettingsTests: XCTestCase {
         XCTAssertEqual(ShortsDurationStatus.evaluate(seconds: 180), .extendedShort)
         XCTAssertEqual(ShortsDurationStatus.evaluate(seconds: 181), .exceedsShortsLimit)
     }
+
+    func testShortsDeadZoneLayoutGeometryMatchesMobileProportions() {
+        let stage = CGSize(width: 360, height: 640)
+        let layout = ShortsDeadZoneLayout(stageSize: stage)
+
+        XCTAssertEqual(layout.bottomDeadZoneRect.minX, 0, accuracy: 0.01)
+        XCTAssertEqual(layout.bottomDeadZoneRect.minY, 640 * 0.74, accuracy: 0.01)
+        XCTAssertEqual(layout.bottomDeadZoneRect.width, 360, accuracy: 0.01)
+        XCTAssertEqual(layout.bottomDeadZoneRect.maxY, 640, accuracy: 0.01)
+
+        XCTAssertEqual(layout.rightDeadZoneRect.maxX, 360, accuracy: 0.01)
+        XCTAssertEqual(layout.rightDeadZoneRect.width, 360 * 0.165, accuracy: 0.01)
+        XCTAssertEqual(layout.rightDeadZoneRect.minY, 640 * 0.52, accuracy: 0.01)
+        XCTAssertEqual(layout.rightDeadZoneRect.maxY, 640 * 0.74, accuracy: 0.01)
+    }
+
+    @MainActor
+    func testSaveDestinationManagerDefaultsToDocumentsStelrimAndPersistsFile() throws {
+        let suiteName = "com.crispvanelabs.stelrim.tests.savedest.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let manager = SaveDestinationManager(userDefaults: defaults)
+        XCTAssertEqual(manager.displayFolderName, "Documents/Stelrim")
+
+        let defaultURL = SaveDestinationManager.defaultDocumentsStelrimURL()
+        XCTAssertEqual(defaultURL.lastPathComponent, "Stelrim")
+        XCTAssertEqual(defaultURL.deletingLastPathComponent().lastPathComponent, "Documents")
+    }
 }

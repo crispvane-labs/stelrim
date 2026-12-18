@@ -25,7 +25,7 @@ public enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .legalAndLicenses:
             return """
             Stelrim is an independent macOS application. Source license terms do not grant rights to redistribute the Stelrim name, icon, or store assets as an official release.
-            All third-party trademarks (Apple, macOS, YouTube, and AI provider marks) belong to their respective owners.
+            All third-party trademarks (Apple, macOS, YouTube, and other platform marks) belong to their respective owners.
             Nothing in Stelrim limits non-excludable consumer guarantees under applicable law (including the Australian Consumer Law).
             """
         case .privacyAndSecurity:
@@ -39,7 +39,7 @@ public enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
             To report a bug, accessibility issue, or security vulnerability:
             • For general issues or feedback, visit the official Stelrim Support page at crispvanelabs.com/stelrim/support.
             • For security vulnerabilities, follow the coordinated disclosure instructions in SECURITY.md (24-hour critical acknowledgement / 72-hour standard response aligned with EU CRA Article 14).
-            • Never include API keys or personal data in bug reports.
+            • Never include personal data or credentials in bug reports.
             """
         case .shortcutKeys:
             return "All Stelrim shortcut keys are listed alphabetically below. On first install, no shortcut keys are assigned until you configure them in Settings → Shortcut Keys…"

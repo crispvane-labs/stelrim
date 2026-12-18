@@ -1,25 +1,34 @@
 # Stelrim
 
-Native macOS 9:16 vertical video recorder designed for YouTube Shorts, with global hardware-optimized MP4 encoding and ordered Bring-Your-Own-Key (BYOK) multilingual AI captions.
+Native macOS 9:16 vertical video recorder designed for YouTube Shorts, with hardware-accelerated Fast Start MP4 encoding, YouTube Shorts UI Danger Zone overlays, and a 100% local-first, zero-PII architecture.
 
-## Core Capabilities
+## Highlights
 
-- **Native 9:16 Vertical Capture:** Default `1080 × 1920` (30 or 60 fps) progressive `.mp4` with Fast Start (`moov` atom at front), plus `720 × 1280` low-bandwidth and `2160 × 3840` (4K UHD) H.264 / HEVC (`hvc1`) presets.
-- **Flexible Camera & Microphone Sources:** Built-in MacBook cameras, iPhone Continuity Camera, USB/UVC webcams, virtual cameras (`CMIOExtension`), compliant local RTSP (`rtsp://`) network streams, built-in mics, wired/Bluetooth headphones, AirPods, and external USB/XLR microphones.
-- **Ordered Multi-Key AI Captioning (BYOK):** Add multiple free and paid AI API keys (`+`), reorder priority top-to-bottom (`≡`) for automatic waterfall fallback, and permanently delete any key from the UI and macOS Keychain.
-- **High-Contrast Rounded Captions:** Bottom-positioned within YouTube Shorts mobile safe zones, four rounded corners, and two WCAG AAA colour schemes (Light: white background / black text; Dark: black background / white text).
-- **Zero-PII Local-First Architecture:** No user accounts, analytics, ad tracking, or telemetry. Videos remain on your Mac; audio is sent to a user-selected third-party AI provider only after explicit opt-in consent.
+- **Native 9:16 Vertical Capture:** Live 9:16 vertical preview with `YouTube Shorts UI Danger Zone` overlays (calibrated for mobile profile/share/nav and like/save/share columns) and native macOS Thumbs Up / Thumbs Down reaction rendering.
+- **Global Hardware-Optimized MP4 Encoding:** Default `1080 × 1920` (H.264 High Profile, 30 fps, Fast Start `moov`-first MP4, 48 kHz AAC-LC) with optional `720p` low-bandwidth and `4K (2160 × 3840)` `30/60 fps` `H.264` / `HEVC` presets, plus seamless `Pause` / `Resume` recording.
+- **Flexible Camera & Microphone Sources:** Built-in MacBook cameras, iPhone Continuity Camera, USB/UVC webcams, virtual cameras (`CMIOExtension`), built-in mics, wired/Bluetooth headphones, AirPods, external USB/XLR microphones, and macOS Mic Mode (Voice Isolation / Standard) support.
+- **Preferred Device Auto-Switching:** Configure preferred camera and microphone sources (or `No Preference`) in **Settings → Preferred Camera & Microphone…** so Stelrim automatically switches when your preferred hardware connects.
+- **Flexible Save Folder:** Defaults to `Documents/Stelrim`, with one-click selection of any local or cloud-synced folder (iCloud Drive, Google Drive, Dropbox, OneDrive) persisted via macOS App Sandbox security-scoped bookmarks.
+- **Customizable Keyboard Shortcuts:** Configure shortcuts for Start/Pause/Stop recording and menu actions in **Settings → Shortcut Keys…** (clean vanilla install starts with zero shortcuts assigned).
+- **High-Contrast Monochrome UI:** WCAG 2.2 AA accessible controls across Light and Dark modes (`Settings → Switch App Light/Dark modes`).
+- **100% Local-First & Zero-PII:** No accounts, no cloud uploads, no network entitlement, no analytics, and no telemetry.
 
-## Build & Test (macOS / Apple Silicon)
+## System Requirements
+
+- macOS 15.0 (Sequoia) or later on Apple Silicon (`arm64`)
+- Xcode 27+ (for building from source)
+
+## Build & Test
 
 ```bash
-xcodebuild -project Stelrim.xcodeproj -scheme Stelrim -destination 'platform=macOS' test
+xcodebuild -project Stelrim.xcodeproj -scheme Stelrim -configuration Debug test
 ```
 
-## Documentation & Governance
+## Documentation & Policies
 
-- Privacy Policy: [PRIVACY.md](./PRIVACY.md) *(planned public page: `crispvanelabs.com/stelrim/privacy`)*
-- Security Policy: [SECURITY.md](./SECURITY.md)
-- Trademark & Brand Notice: [TRADEMARK_NOTICE.md](./TRADEMARK_NOTICE.md)
-- Third-Party Notices: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)
-- Support: `crispvanelabs.com/stelrim/support` *(staged)*
+- [Privacy Policy](PRIVACY.md) (`https://crispvanelabs.com/stelrim/privacy`)
+- [Security & Vulnerability Disclosure](SECURITY.md)
+- [Trademark Notice](TRADEMARK_NOTICE.md)
+- [Third-Party Notices](THIRD_PARTY_NOTICES.md)
+- [Support](docs/web/support.md) (`https://crispvanelabs.com/stelrim/support`)
+- [User Guide](docs/web/docs.md) (`https://crispvanelabs.com/stelrim/docs`)

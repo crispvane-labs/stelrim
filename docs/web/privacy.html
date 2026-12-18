@@ -3,59 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Privacy Policy — Stelrim</title>
+  <title>Stelrim Privacy Policy — CrispVane Labs</title>
   <style>
-    :root { color-scheme: light dark; --bg: #ffffff; --fg: #111111; --muted: #555555; --card: #f5f5f7; --accent: #e83842; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --fg: #f5f5f7; --muted: #a1a1aa; --card: #181b22; --accent: #ff525c; } }
-    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.65; margin: 0; padding: 2rem 1.25rem; }
-    main { max-width: 760px; margin: 0 auto; }
-    nav { display: flex; gap: 1rem; margin-bottom: 2rem; font-size: 0.95rem; }
-    nav a { color: var(--accent); text-decoration: none; font-weight: 600; }
-    h1 { font-size: 2rem; margin-bottom: 0.25rem; }
-    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
-    section { background: var(--card); padding: 1.25rem 1.5rem; border-radius: 14px; margin-bottom: 1.25rem; }
-    h2 { margin-top: 0; font-size: 1.15rem; }
-    ul { padding-left: 1.25rem; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; line-height: 1.65; color: #111; background: #fff; }
+    h1, h2 { line-height: 1.25; }
+    code { background: #f2f2f2; padding: 2px 6px; border-radius: 4px; }
+    nav a { margin-right: 16px; color: #111; font-weight: 600; }
   </style>
 </head>
 <body>
-  <main>
-    <nav aria-label="Stelrim documentation navigation">
-      <a href="/stelrim/docs">Docs</a>
-      <a href="/stelrim/privacy" aria-current="page">Privacy Policy</a>
-      <a href="/stelrim/support">Support</a>
-    </nav>
-    <h1>Privacy Policy — Stelrim</h1>
-    <p class="meta">Effective Date: 2026-12-18 &bull; Publisher: CrispVane Labs / Stelrim Contributors</p>
+  <nav>
+    <a href="/stelrim/docs">Docs</a>
+    <a href="/stelrim/privacy">Privacy</a>
+    <a href="/stelrim/support">Support</a>
+  </nav>
+  <h1>Stelrim Privacy Policy</h1>
+  <p><strong>Effective Date:</strong> 18 December 2026 &middot; <strong>Version:</strong> 1.0.0</p>
 
-    <section>
-      <h2>1. Local-First, Zero-PII Architecture</h2>
-      <p>Stelrim is a native macOS application designed to record 9:16 vertical YouTube Shorts locally on your Mac. Stelrim does <strong>not</strong> require a user account, does <strong>not</strong> run analytics or ad trackers, and does <strong>not</strong> collect or store Personal Identifying Information (PII) on publisher-operated servers.</p>
-    </section>
+  <h2>1. 100% Local-First, Zero-PII Architecture</h2>
+  <ul>
+    <li><strong>No Accounts or Sign-In:</strong> Stelrim requires no user registration or login.</li>
+    <li><strong>No Network Access:</strong> Stelrim does not include the macOS network client entitlement and makes zero outbound network connections.</li>
+    <li><strong>No Analytics or Tracking:</strong> Zero analytics SDKs, ad trackers, or telemetry (<code>NSPrivacyTracking = false</code>, <code>NSPrivacyCollectedDataTypes = []</code>).</li>
+  </ul>
 
-    <section>
-      <h2>2. Data Stored Strictly on Your Mac</h2>
-      <ul>
-        <li><strong>Video &amp; Audio Recordings:</strong> Saved exclusively to folders you choose via macOS Save dialogs.</li>
-        <li><strong>Preferences &amp; Local Search Index:</strong> Stored inside your Mac's App Sandbox container and clearable at any time inside Stelrim.</li>
-        <li><strong>User-Supplied AI API Keys &amp; Bridge Credentials:</strong> Stored strictly in <strong>macOS Keychain</strong> (<code>kSecAttrAccessibleWhenUnlockedThisDeviceOnly</code>). Deleting a key permanently removes it from Keychain and memory.</li>
-      </ul>
-    </section>
+  <h2>2. Local Data Handled on Your Mac</h2>
+  <ul>
+    <li><strong>Camera &amp; Microphone:</strong> Used strictly for live 9:16 preview and local MP4 recording while Stelrim is active.</li>
+    <li><strong>Recorded Videos:</strong> Saved to <code>Documents/Stelrim</code> or any folder you explicitly select via the macOS Open panel.</li>
+    <li><strong>Local Preferences (<code>UserDefaults</code> &mdash; <code>CA92.1</code>):</strong> Stores recording presets, preferred camera/microphone IDs, keyboard shortcuts, theme choice, and your security-scoped save folder bookmark locally on your Mac.</li>
+  </ul>
 
-    <section>
-      <h2>3. Third-Party AI Captioning &amp; Explicit Consent (Apple Guideline 5.1.2(i))</h2>
-      <p>Stelrim never sends video, audio, or text to any external AI service by default. When you choose to generate AI captions with your own API key, Stelrim extracts <strong>only the compressed narration audio track</strong> (never video frames) and sends it directly from your Mac to the exact third-party AI provider you selected—only after displaying an explicit provider disclosure and receiving your affirmative opt-in consent. You may revoke consent or delete keys at any time in <strong>Settings &rarr; Manage AI API Keys &amp; Consent&hellip;</strong>.</p>
-    </section>
+  <h2>3. Regulatory Compliance</h2>
+  <p>Stelrim collects, stores, and transmits zero personal information to any developer server (Australian Privacy Act 1988 / APPs including APP 1.7&ndash;1.9, GDPR, UK GDPR, CCPA/CPRA, and COPPA).</p>
 
-    <section>
-      <h2>4. Regulatory Disclosures (Australia, EU &amp; International)</h2>
-      <ul>
-        <li><strong>Australian Privacy Act 1988 (APP 1.7&ndash;1.9):</strong> Stelrim does not use personal information in any computer program to make or substantially assist automated decisions affecting individual rights or interests.</li>
-        <li><strong>Australian Consumer Law (ACL):</strong> Nothing in this policy excludes, restricts, or modifies any non-excludable consumer guarantee or statutory right under applicable law.</li>
-        <li><strong>EU AI Act Article 50:</strong> AI-generated captions are clearly labeled in Stelrim.</li>
-        <li><strong>GDPR / UK GDPR / CCPA-CPRA:</strong> Because Stelrim operates locally with zero publisher-operated servers, no remote personal profile exists to access, sell, or delete.</li>
-      </ul>
-    </section>
-  </main>
+  <h2>4. Support</h2>
+  <p>For privacy questions, visit <a href="/stelrim/support">crispvanelabs.com/stelrim/support</a>.</p>
 </body>
 </html>

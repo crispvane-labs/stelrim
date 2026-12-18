@@ -1,74 +1,67 @@
-# Stelrim — Mac App Store Readiness Kit
+# Stelrim — Mac App Store Readiness Kit (`1.0.0`)
 
 **App Name:** `Stelrim`  
 **Bundle Identifier:** `com.crispvanelabs.stelrim`  
+**Marketing Version / Build:** `1.0.0 (1)`  
 **Primary Category:** Video (`public.app-category.video`)  
-**Target Platform:** macOS (`arm64` Apple Silicon native, App Sandbox enabled)  
-**Baseline Date:** `2026-12-18`
+**Distribution Target:** Mac App Store (Apple Silicon `arm64`, macOS 15.0+ Sequoia, built with Xcode 27 / macOS 27 SDK)
 
 ---
 
-## 1. App Store Connect Listing Metadata (Draft)
+## 1. App Store Connect Listing Metadata (Guideline 2.3 Compliant)
 
-- **Subtitle (≤ 30 chars):** `9:16 Shorts Recorder & Captions` *(31 chars — trim to `9:16 Shorts Video & Captions` = 28 chars)*
-- **Promotional Text (≤ 170 chars):** `Record crisp 9:16 vertical YouTube Shorts locally on Mac with your choice of camera, mic, and ordered Bring-Your-Own-Key multilingual AI captions.`
-- **Keywords (≤ 100 chars):** `youtube shorts,vertical video,9:16 recorder,captions,subtitles,webcam,4k,mp4,byok,multilingual`
-- **Public URLs (Must be verified live HTTP `200` on `crispvanelabs.com` before clicking Submit for Review):**
-  - Privacy Policy URL: `https://crispvanelabs.com/stelrim/privacy` *(staged)*
-  - Support URL: `https://crispvanelabs.com/stelrim/support` *(staged)*
-  - Marketing / Docs URL: `https://crispvanelabs.com/stelrim/docs` *(staged)*
+- **Name (≤ 30 chars):** `Stelrim` *(7 chars)*
+- **Subtitle (≤ 30 chars):** `9:16 Vertical Shorts Recorder` *(29 chars)*
+- **Promotional Text (≤ 170 chars):** `Record crisp 9:16 vertical YouTube Shorts locally on your Mac with hardware MP4 encoding, UI Danger Zone guides, preferred device auto-switching, and zero cloud tracking.` *(169 chars)*
+- **Keywords (≤ 100 chars):** `youtube,shorts,vertical,video,recorder,9:16,camera,webcam,mp4,hevc,creator,local,offline` *(88 chars)*
+- **Privacy Policy URL (Staged for `crispvanelabs.com`):** `https://crispvanelabs.com/stelrim/privacy` *(must return HTTP 200 live before clicking Submit for Review)*
+- **Support URL (Staged for `crispvanelabs.com`):** `https://crispvanelabs.com/stelrim/support` *(must return HTTP 200 live before clicking Submit for Review)*
+- **Marketing / Docs URL (Optional):** `https://crispvanelabs.com/stelrim/docs`
 
----
+### Description
+Stelrim is a fast, 100% local-first macOS 9:16 vertical video recorder built specifically for YouTube Shorts creators.
 
-## 2. App Privacy & Compliance Declarations
-
-- **App Privacy Nutrition Label:** **Data Not Collected** (Stelrim operates locally with zero publisher-operated servers, zero analytics, zero tracking, and zero account collection. User-supplied BYOK AI audio goes directly from the user's Mac to the user's chosen third-party AI provider only after explicit Guideline `5.1.2(i)` opt-in consent).
-- **Export Compliance (`ITSAppUsesNonExemptEncryption`):** `NO` (`false` in `Info.plist`; uses only standard Apple OS HTTPS/TLS and macOS Keychain).
-- **Age Rating Questionnaire (2026 Expanded Tiers):** `4+` (no UGC network, no social media feed, no chat, no gambling/loot boxes, no location sharing).
-- **EU Digital Services Act (DSA):** Verify Trader / Non-Trader status in App Store Connect before EU distribution.
-- **Accessibility Nutrition Labels (Verified):**
-  - VoiceOver: Full labels & hints on camera/mic pickers, record button, VU meter, AI key reorder Up/Down buttons, and Boolean search chips.
-  - Dark Interface & High Contrast: Native Light/Dark mode (`Settings → Switch Light/Dark modes`) + `21:1` WCAG AAA Light/Dark caption themes.
-  - Sufficient Contrast & Reduced Transparency compatible.
+**Key Features:**
+- **Native 9:16 Vertical Preview & Danger Zones:** Frame your shot accurately with translucent `YouTube Shorts UI Danger Zone` overlays so your subject stays clear of mobile Like, Comment, Share, Profile Name, and navigation controls.
+- **Hardware-Accelerated Fast Start MP4:** Default `1080 × 1920` (H.264 High Profile, 30 fps, Fast Start `moov`-first MP4, 48 kHz AAC-LC) plus `720p` low-bandwidth and `4K (2160 × 3840)` `30/60 fps` `H.264` / `HEVC` presets, with seamless `Pause` / `Resume` recording.
+- **Flexible Camera & Microphone Switching:** Works with built-in MacBook cameras, iPhone Continuity Camera, USB/UVC webcams, virtual cameras, built-in mics, AirPods, and external USB/XLR microphones, with macOS Mic Mode (Voice Isolation) status and preferred device auto-switching.
+- **Save Anywhere:** Defaults to `Documents/Stelrim`, or pick any local or cloud-synced folder (iCloud Drive, Google Drive, Dropbox, OneDrive) remembered securely across launches.
+- **Customizable Keyboard Shortcuts & High-Contrast UI:** Assign your own Start, Pause/Resume, and Stop shortcuts (clean zero-shortcut defaults on first install) and switch between WCAG 2.2 AA monochrome Light and Dark modes.
+- **100% Private & Offline:** No accounts, no analytics, no network access, and no cloud uploads.
 
 ---
 
-## 3. Required Mac App Store Screenshots (Zero Alpha Channel)
+## 2. App Privacy, Encryption & Compliance Declarations
 
-Capture **16:10 landscape** macOS PNGs with **zero alpha transparency** and EXIF/PNG text chunks stripped (`1280×800`, `1440×900`, `2560×1600`, or `2880×1800` px):
-1. Live 9:16 vertical recording workspace (Dark Mode) with camera/mic selectors and rounded caption preview pill.
-2. Caption Light Mode vs. Caption Dark Mode safe-zone preview & multilingual transcript panel.
-3. Ordered BYOK AI API Key Manager (`+`, `≡`, Delete) + Apple `5.1.2(i)` explicit consent modal.
-4. Tockslip/Sheafmark Boolean Search sheet (`⌘F`) with quick-insert operator chips.
-5. Light Mode full workspace & alphabetized menu bar (`Settings → Switch Light/Dark modes`).
-
----
-
-## 4. Apple App Review Notes (Copy-Ready for App Store Connect)
-
-```text
-Thank you for reviewing Stelrim!
-
-1. Zero-Account Local-First Workflow:
-   - Stelrim requires no login or account. All 9:16 vertical MP4 recording, 48 kHz AAC audio mixing, rounded-corner caption burning, and Boolean library search run locally inside the macOS App Sandbox.
-
-2. Testing Bring-Your-Own-Key (BYOK) AI Captions & Guideline 5.1.2(i) Consent:
-   - Open Settings > Manage AI API Keys & Consent… (Shift+Cmd+K).
-   - No pre-configured API key is required to test the full recording, audio mixing, Boolean search, or consent-gating flows.
-   - To verify Guideline 5.1.2(i) compliance: click "+ Add API Key", enter any placeholder text, and observe that caption generation remains strictly blocked until the user clicks "Grant Consent", reviews the provider-specific disclosure naming the exact third-party AI service, and clicks "Accept & Enable". Consent can be revoked immediately via "Revoke All AI Consent" or by deleting the key row (which purges macOS Keychain via SecItemDelete).
-
-3. Least-Privilege App Sandbox Entitlements (Guideline 2.4.5):
-   - com.apple.security.device.camera: Live 9:16 camera preview and recording (MacBook camera, Continuity Camera, USB webcams).
-   - com.apple.security.device.audio-input: Selectable microphone capture and live VU meter.
-   - com.apple.security.files.user-selected.read-write: Saving exported MP4 and SRT files strictly via NSSavePanel/NSOpenPanel.
-   - com.apple.security.network.client: Outbound HTTPS requests to user-consented AI transcription endpoints and local LAN HLS/RTSP camera bridges.
-
-4. Window Reopen:
-   - Closing the main window via the red X button reopens cleanly via clicking the Dock icon or Window > Show Main Window (Cmd+0).
-```
+- **App Privacy Nutrition Label:** **Data Not Collected** (`NSPrivacyTracking = false`, `NSPrivacyCollectedDataTypes = []`).
+- **Required Reason API (`PrivacyInfo.xcprivacy`):** `NSPrivacyAccessedAPICategoryUserDefaults` → `CA92.1`.
+- **Export Compliance:** `ITSAppUsesNonExemptEncryption = false` (no custom encryption; 100% offline).
+- **App Sandbox Entitlements (Least Privilege — Guideline 2.4.5):**
+  - `com.apple.security.app-sandbox = true`
+  - `com.apple.security.device.camera = true`
+  - `com.apple.security.device.audio-input = true`
+  - `com.apple.security.files.user-selected.read-write = true`
+  - `com.apple.security.files.bookmarks.app-scope = true`
+  - `com.apple.security.network.client` **removed** (zero network requests).
+- **Age Rating:** `4+` (no user-generated content sharing, no web browsing, no ads, no third-party AI).
+- **EU DSA Trader Status:** Confirm your developer account Trader / Non-Trader declaration in App Store Connect before EU distribution.
+- **Accessibility Nutrition Labels:** Supports High-Contrast Monochrome UI (Light & Dark), Keyboard Navigation, and VoiceOver labels.
 
 ---
 
-## 5. Mandatory Human-Only Final Submission Gate
+## 3. Reviewer Notes & Screenshot Spec
 
-- Automation may archive and upload builds to App Store Connect / TestFlight (after Touch ID authorisation), but **the human developer must always review and manually click "Submit for Review" in App Store Connect**.
+- **Demo Account Required:** No (zero login/account flow).
+- **Reviewer Test Steps:**
+  1. Launch Stelrim and grant Camera & Microphone permissions when prompted.
+  2. Observe the live 9:16 vertical camera preview and `YouTube Shorts UI Danger Zone` overlay.
+  3. Click **Start 9:16 Recording**, optionally click **Pause** / **Resume**, then click **Stop** to save a Fast Start `.mp4` to `Documents/Stelrim` (or click **Choose Folder…** to pick another folder and verify it persists across relaunch).
+  4. Close the main window (`⌘W`) and click the Stelrim Dock icon to confirm the window reopens cleanly (`applicationShouldHandleReopen`).
+- **Mac App Store Screenshot Dimensions (Exact, No Alpha / 24-bit PNG or JPEG):**
+  - `1280 × 800`, `1440 × 900`, `2560 × 1600`, or `2880 × 1800` (16:10 aspect ratio).
+
+---
+
+## 4. Mandatory Human-Only Submission Gate
+
+- Per `apple-app-store-human-submit-only.md`, **final submission in App Store Connect (`Submit for Review` / `Add for Review`) must always be clicked manually by the human developer** after live `crispvanelabs.com/stelrim/{privacy,support}` URLs return HTTP `200` and TestFlight validation completes.

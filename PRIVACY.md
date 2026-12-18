@@ -1,35 +1,43 @@
-# Privacy Policy — Stelrim
+# Stelrim Privacy Policy
 
-**Effective Date:** 2026-12-17  
-**Publisher:** Stelrim Contributors (`crispvanelabs.com`)
+**Effective Date:** 18 December 2026  
+**Version:** 1.0.0  
+**Official URL:** `https://crispvanelabs.com/stelrim/privacy`
 
 ## 1. Zero-PII Local-First Architecture
 
-Stelrim is engineered to operate locally on your Mac without collecting, storing, selling, or transmitting Personal Identifying Information (PII), user accounts, analytics, advertising identifiers, or telemetry.
+Stelrim is designed from the ground up as a **100% offline, local-first, zero-PII** macOS application:
 
-## 2. Data Stored Locally on Your Mac
+- **No Accounts or Login:** Stelrim does not require user registration, accounts, or sign-in.
+- **No Cloud Uploads or Network Access:** Stelrim does not include the `com.apple.security.network.client` entitlement and makes **zero outbound network connections**.
+- **No Analytics, Telemetry, or Tracking:** Stelrim contains no third-party analytics SDKs, crash-reporting trackers, advertising identifiers, or behavioral telemetry (`NSPrivacyTracking = false`, `NSPrivacyCollectedDataTypes = []`).
 
-- **Recordings & Exports:** Video and audio recordings are written exclusively to locations you select on your Mac.
-- **Appearance & App Preferences:** Local preferences (such as Light/Dark mode and recording preset choices) are stored in standard macOS `UserDefaults` inside the App Sandbox container.
-- **User-Supplied AI API Keys (BYOK):** Any free or paid AI API keys you choose to add are stored strictly in your local **macOS Keychain** (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`). Deleting a key row in Stelrim permanently deletes the secret from Keychain and clears it from memory.
+## 2. Data Processed Locally on Your Mac
 
-## 3. Third-Party AI Captioning & Explicit Opt-In Consent (Apple Guideline 5.1.2(i))
+All media and preferences remain strictly on your Mac (or inside the local/cloud-synced folder you explicitly choose):
 
-- Stelrim does **not** send any video, audio, or text to any external AI service by default.
-- If you enable AI caption generation with your own API key, Stelrim extracts **only the narration audio track** (never your full video) and transmits it directly from your Mac to the specific third-party AI provider you selected.
-- Before any audio leaves your Mac, Stelrim presents an explicit in-app disclosure naming the exact third-party AI provider and requires your affirmative opt-in consent.
-- You may revoke AI data-sharing consent or delete your API keys at any time inside **Settings**. Each third-party AI provider processes audio under the terms and privacy policy of your account with that provider.
+- **Camera & Microphone Streams:** Used solely to display the live 9:16 preview and record local MP4 video files while you actively run Stelrim.
+- **Recorded Videos:** Saved directly to `Documents/Stelrim` (inside your app container by default) or to a folder you explicitly select via the macOS Open panel (e.g., iCloud Drive, Google Drive, Dropbox, or OneDrive). Stelrim never uploads files on your behalf; any cloud syncing is controlled solely by the folder provider you chose in macOS.
+- **App Preferences (`UserDefaults` — Apple Required Reason `CA92.1`):** Stores your local recording settings (resolution, frame rate, codec, audio channels, mute state, safe-zone overlay toggle, preferred camera/microphone IDs, custom keyboard shortcuts, theme preference, and security-scoped bookmark data for your chosen save folder).
 
-## 4. Automated Decision-Making & AI Transparency (Australia APP 1.7–1.9 & EU AI Act Art. 50)
+## 3. Permissions & App Sandbox Entitlements
 
-- **Australian Privacy Act 1988 (APP 1.7–1.9):** Stelrim does **not** use personal information in any computer program to make or substantially assist automated decisions affecting individual rights or interests.
-- **EU AI Act Article 50:** Stelrim clearly labels AI-generated captions in the interface so users always know when captions were produced by an AI transcription model.
+Stelrim runs inside the strict macOS **App Sandbox** with least-privilege entitlements:
 
-## 5. Legal Rights & Statutory Consumer Guarantees
+- `com.apple.security.app-sandbox`: Enforces macOS sandbox isolation.
+- `com.apple.security.device.camera`: Required for live 9:16 preview and video recording (`NSCameraUsageDescription`).
+- `com.apple.security.device.audio-input`: Required for microphone audio recording (`NSMicrophoneUsageDescription`).
+- `com.apple.security.files.user-selected.read-write`: Allows saving videos to folders you explicitly pick.
+- `com.apple.security.files.bookmarks.app-scope`: Allows remembering your chosen save folder across app launches.
 
-- **GDPR / UK GDPR / CCPA-CPRA / Australian Privacy Principles:** Because Stelrim operates locally with zero publisher-operated servers or remote user profiles, no server-side personal profile exists to access, sell, or erase.
-- **Australian Consumer Law (ACL):** Nothing in this policy excludes, restricts, or modifies any non-excludable consumer guarantee or statutory right under applicable law.
+## 4. Regulatory & Legal Rights
 
-## 6. Contact & Updates
+Because Stelrim collects, stores, and transmits **zero personal information** to any developer server:
 
-For privacy inquiries, use the official Stelrim Support page (`crispvanelabs.com/stelrim/support`) or the official Mac App Store support listing. Material updates will be published with an updated Effective Date.
+- **Australian Privacy Act 1988 (APPs):** No personal information is collected or disclosed by the developer, and no automated decision-making (APP 1.7–1.9) operates on user data.
+- **GDPR / UK GDPR / CCPA / CPRA:** No personal data is collected, sold, or shared. You may delete all local recordings and preferences at any time directly on your Mac.
+- **Children's Privacy (COPPA / Age Laws):** Stelrim does not collect personal data from users of any age.
+
+## 5. Contact & Support
+
+For privacy questions or support requests, visit `https://crispvanelabs.com/stelrim/support`.

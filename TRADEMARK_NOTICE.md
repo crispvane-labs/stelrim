@@ -1,11 +1,12 @@
-# Trademark & Brand Notice — Stelrim
+# Trademark Notice
 
-## 1. Separation of Source Code License and Brand Assets
+The **Stelrim** name, logo, app icon, visual identity, and store listing assets are proprietary marks reserved by **CrispVane Labs**.
 
-Any source license that may apply to Stelrim code grants **no rights** to use the `Stelrim` name, logos, app icons, screenshots, promotional graphics, or store listing copy to redistribute modified or third-party builds on the Apple App Store or any other software marketplace.
+## Source Code vs. Brand Assets
 
-Forks or derivative distributions must use a distinct name, bundle identifier, and visual identity so users are not misled regarding official origin.
+- Any open-source license in `LICENSE` applies **strictly to the source code** and does **not** grant permission to use the **Stelrim** name, app icon, screenshots, or store branding to distribute modified or unofficial builds, or to imply official endorsement.
+- If you fork or redistribute modified builds of the source code, you must rename the application, change the bundle identifier (`com.crispvanelabs.stelrim`), and replace all brand assets and icons.
 
-## 2. Third-Party Trademark Non-Affiliation
+## Third-Party Trademarks
 
-Stelrim is an independent project and is not affiliated with, sponsored by, endorsed by, or officially connected with Apple Inc. (including macOS, MacBook, iPhone, AirPods, App Store, or Continuity Camera), Alphabet Inc. / Google LLC (including YouTube, YouTube Shorts, or Gemini), Amazon.com, Inc. (including Ring), OpenAI, Groq, or GitHub, Inc. All third-party trademarks and product names remain the property of their respective owners.
+Stelrim is an independent project and is not affiliated with, sponsored by, endorsed by, or officially connected with Apple Inc. (including macOS, MacBook, iPhone, AirPods, iCloud, App Store, or Continuity Camera), Alphabet Inc. / Google LLC (including YouTube, YouTube Shorts, or Google Drive), Dropbox, Inc., Microsoft Corporation (including OneDrive), or GitHub, Inc. All third-party trademarks and product names remain the property of their respective owners.
